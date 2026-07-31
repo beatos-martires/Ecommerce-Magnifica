@@ -1,0 +1,173 @@
+<section>
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">
+        Catálogo
+      </p>
+
+      <h1>
+        Artículos religiosos
+      </h1>
+
+      <p>
+        Se encontraron {{totalProducts}} productos.
+      </p>
+    </div>
+  </div>
+
+  <form
+    action="/products"
+    method="GET"
+    class="filters-form"
+  >
+    <div class="form-field">
+      <label for="query"> Categoría o disponibilidad
+      </label>
+
+      <input
+        id="query"
+        name="query"
+        type="text"
+        value="{{queryValue}}"
+        placeholder="Ej.: Rosarios o disponible"
+      >
+    </div>
+
+    <div class="form-field">
+      <label for="sort">Ordenar por precio
+      </label>
+
+      <select
+        id="sort"
+        name="sort">
+        <option value="">Sin ordenar
+        </option>
+
+        <option
+          value="asc"
+          {{#if sortAsc}}selected{{/if}}>Menor precio
+        </option>
+
+        <option
+          value="desc"
+          {{#if sortDesc}}selected{{/if}}>Mayor precio
+        </option>
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="limit"> Productos por página
+      </label>
+
+      <select
+        id="limit"
+        name="limit"
+      >
+        <option
+          value="5"
+          {{#if limit5}}selected{{/if}}>5
+        </option>
+
+        <option
+          value="10"
+          {{#if limit10}}selected{{/if}}>10
+        </option>
+
+        <option
+          value="20"
+          {{#if limit20}}selected{{/if}}>20
+        </option>
+      </select>
+    </div>
+
+    <button
+      type="submit" class="primary-button">Aplicar filtros
+    </button>
+
+    <a href="/products" class="secondary-button">Limpiar
+    </a>
+  </form>
+
+  <div
+    id="products-message"
+    class="message">
+  </div>
+
+  {{#if products.length}}
+    <div class="products-grid">
+      {{#each products}}
+        <article class="product-card">
+          {{#if mainImage}}
+          <img class="product-image" src="{{mainImage}}" alt="{{title}}" loading="lazy">
+            {{else}}
+              <div class="product-placeholder">
+                ✦
+              </div>
+          {{/if}}
+
+          <div class="product-card-content">
+            <p class="product-category">
+              {{category}}
+            </p>
+
+            <h2>
+              {{title}}
+            </h2>
+
+            <p>
+              {{description}}
+            </p>
+
+            <p class="product-price">
+              {{formattedPrice}}
+            </p>
+
+            <p>
+              Stock: {{stock}}
+            </p>
+
+            <div class="product-actions">
+              <a href="/products/{{id}}" class="secondary-button"> Ver detalle
+              </a>
+
+              {{#if available}}
+                <button type="button" class="primary-button add-to-cart" data-product-id="{{id}}">
+                  Agregar al carrito
+                </button>
+              {{else}}
+                <button type="button" class="disabled-button" disabled> No disponible
+                </button>
+              {{/if}}
+            </div>
+          </div>
+        </article>
+      {{/each}}
+    </div>
+  {{else}}
+    <div class="empty-state">
+      <h2>
+        No se encontraron productos
+      </h2>
+
+      <p>
+        Probá eliminando los filtros o utilizando otra categoría.
+      </p>
+    </div>
+  {{/if}}
+
+  <nav class="pagination">
+    {{#if hasPrevPage}}
+      <a href="{{prevLink}}" class="secondary-button">← Anterior
+      </a>
+    {{/if}}
+
+    <span>
+      Página {{page}} de {{totalPages}}
+    </span>
+
+    {{#if hasNextPage}}
+      <a href="{{nextLink}}" class="secondary-button"> Siguiente →
+      </a>
+    {{/if}}
+  </nav>
+</section>

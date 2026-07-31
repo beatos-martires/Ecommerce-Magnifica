@@ -1,0 +1,64 @@
+<section
+  class="product-detail"
+  data-product-id="{{product.id}}">
+
+  <div class="product-detail-media">
+  {{#if product.mainImage}}
+    <img
+      class="product-detail-image"
+      src="{{product.mainImage}}"
+      alt="{{product.title}}">
+    {{else}}
+      <div class="product-detail-placeholder">
+        ✦
+      </div>
+    {{/if}}
+  </div>
+
+  <div class="product-detail-content">
+    <a href="/products" class="back-link">← Volver al catálogo
+    </a>
+
+    <p class="product-category">
+      {{product.category}}
+    </p>
+
+    <h1>
+      {{product.title}}
+    </h1>
+
+    <p class="product-description">
+      {{product.description}}
+    </p>
+
+    <p class="product-price">
+      {{product.formattedPrice}}
+    </p>
+
+    <dl class="product-information">
+      <div>
+        <dt>Código</dt>
+        <dd>{{product.code}}</dd>
+      </div>
+
+      <div>
+        <dt>Stock</dt>
+        <dd>{{product.stock}}</dd>
+      </div>
+    </dl>
+
+    {{#if product.available}}
+      <button
+        id="add-product-button" type="button" class="primary-button" data-product-id="{{product.id}}">Agregar al carrito
+      </button>
+    {{else}}
+      <button
+        type="button" class="disabled-button" disabled>Producto no disponible
+      </button>
+    {{/if}}
+
+    <div
+      id="product-message" class="message">
+    </div>
+  </div>
+</section>
