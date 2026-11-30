@@ -22,6 +22,9 @@ import registrationsRouter
 import regionalViewsRouter
   from "./routes/regional.views.router.js";
 
+import exportsRouter
+  from "./routes/exports.router.js";
+
 // Cargar las variables del archivo .env
 dotenv.config({
   override: true,
@@ -110,6 +113,11 @@ app.use(
 app.use(
   "/api/registrations",
   registrationsRouter
+);
+
+app.use(
+  "/api/exports",
+  exportsRouter
 );
 
 app.use(

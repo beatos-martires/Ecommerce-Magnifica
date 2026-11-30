@@ -23,6 +23,7 @@
     "bcryptjs": "^3.0.3",
     "connect-mongo": "^6.0.0",
     "dotenv": "^17.0.0",
+    "exceljs": "^4.4.0",
     "express": "^5.0.0",
     "express-handlebars": "^8.0.0",
     "express-session": "^1.19.0",

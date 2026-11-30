@@ -363,25 +363,42 @@
 
       </div>
 
-
       <div class="filter-actions">
 
-        <button
-          type="submit"
-          class="primary-button"
-        >
-          Aplicar filtros
-        </button>
+  <button
+    type="submit"
+    class="primary-button"
+  >
+    Aplicar filtros
+  </button>
 
 
-        <a
-          href="/regional"
-          class="secondary-button"
-        >
-          Limpiar
-        </a>
+  <a
+    href="/regional"
+    class="secondary-button"
+  >
+    Limpiar
+  </a>
 
-      </div>
+
+  <button
+    type="submit"
+    formaction="/api/exports/registrations.xlsx"
+    class="success-button"
+  >
+    Descargar Excel
+  </button>
+
+
+  <button
+    type="submit"
+    formaction="/api/exports/registrations.csv"
+    class="secondary-button"
+  >
+    Descargar CSV
+  </button>
+
+</div>
 
     </form>
 
