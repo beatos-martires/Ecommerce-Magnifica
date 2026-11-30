@@ -5,6 +5,7 @@ import { Server } from "socket.io";
 import { engine } from "express-handlebars";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import helmet from "helmet";
 
 import { connectDB } from "./config/db.js";
 import productsRouter from "./routes/products.router.js";
@@ -25,10 +26,25 @@ import regionalViewsRouter
 import exportsRouter
   from "./routes/exports.router.js";
 
+import {
+  validateEnv,
+} from "./config/env.js";
+
+import {
+  rateLimit,
+} from "express-rate-limit";
+
+import {
+  notFoundHandler,
+  errorHandler,
+} from "./middlewares/error.middleware.js";
+
 // Cargar las variables del archivo .env
 dotenv.config({
   override: true,
 });
+
+validateEnv();
 
 // Equivalente moderno de __filename y __dirname
 const __filename = fileURLToPath(import.meta.url);
@@ -36,6 +52,26 @@ const __dirname = path.dirname(__filename);
 
 // Crear la aplicación de Express
 const app = express();
+
+app.disable(
+  "x-powered-by"
+);
+
+app.use(
+  helmet({
+    /*
+     * Por ahora la desactivamos
+     * porque nuestras vistas todavía
+     * contienen algunos estilos y
+     * acciones inline.
+     *
+     * Más adelante podremos aplicar
+     * una CSP estricta.
+     */
+    contentSecurityPolicy:
+      false,
+  })
+);
 
 // Crear servidor HTTP
 const httpServer = createServer(app);
@@ -47,9 +83,22 @@ const io = new Server(httpServer);
 // Luego podremos recuperarlo desde las rutas.
 app.set("io", io);
 
+const isProduction =
+  process.env.NODE_ENV
+  === "production";
+
+if (isProduction) {
+
+  app.set(
+    "trust proxy",
+    1
+  );
+
+}
+
 // Middlewares
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({limit:"100kb",}));
+app.use(express.urlencoded({extended:true,limit:"100kb",}));
 app.use(express.static(path.join(__dirname, "public")));
 app.use(
   session({
@@ -130,6 +179,36 @@ app.engine("handlebars", engine());
 app.set("view engine", "handlebars");
 app.set("views", path.join(__dirname, "views"));
 
+const loginLimiter =
+  rateLimit({
+
+    windowMs:
+      15 * 60 * 1000,
+
+    limit:
+      10,
+
+    standardHeaders:
+      "draft-8",
+
+    legacyHeaders:
+      false,
+
+    message: {
+      status:
+        "error",
+
+      message:
+        "Demasiados intentos de ingreso. Intente nuevamente más tarde.",
+    },
+
+  });
+
+app.use(
+  "/api/auth/login",
+  loginLimiter
+);
+
 // Rutas de la API
 app.use("/api/products", productsRouter);
 app.use("/api/carts", cartsRouter);
@@ -156,51 +235,13 @@ app.use((req, res) => {
   });
 });
 
-// Middleware general de errores
-app.use((error, req, res, next) => {
-  console.error(error);
+  app.use(
+  notFoundHandler
+);
 
-  // Código repetido
-  if (error.code === 11000) {
-    const duplicatedField =
-      Object.keys(error.keyPattern ?? {})[0] ??
-      "campo único";
-
-    return res.status(409).json({
-      status: "error",
-      message:
-        `Ya existe un producto con ese ${duplicatedField}`,
-    });
-  }
-
-  // Error de validación de Mongoose
-  if (error.name === "ValidationError") {
-    const details = Object.values(
-      error.errors ?? {}
-    ).map((item) => item.message);
-
-    return res.status(400).json({
-      status: "error",
-      message: "Los datos enviados no son válidos",
-      details,
-    });
-  }
-
-  // ID con formato incorrecto
-  if (error.name === "CastError") {
-    return res.status(400).json({
-      status: "error",
-      message: "El identificador no es válido",
-    });
-  }
-
-  return res.status(error.status || 500).json({
-    status: "error",
-    message:
-      error.message ||
-      "Error interno del servidor",
-  });
-});
+app.use(
+  errorHandler
+);
 
 const PORT = process.env.PORT || 8080;
 

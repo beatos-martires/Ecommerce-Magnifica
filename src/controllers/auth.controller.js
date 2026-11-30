@@ -57,6 +57,29 @@ export const login = async (
       });
     }
 
+    await new Promise(
+  (
+    resolve,
+    reject
+  ) => {
+
+    req.session.regenerate(
+      (error) => {
+
+        if (error) {
+          return reject(
+            error
+          );
+        }
+
+        resolve();
+
+      }
+    );
+
+  }
+);
+
     req.session.user = {
       id: user._id.toString(),
 
