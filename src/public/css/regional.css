@@ -986,3 +986,59 @@ textarea {
   border-left:
     4px solid #a63232;
 }
+
+/* ACCIONES DE LA TABLA */
+
+.table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 38px;
+  padding: 9px 14px;
+
+  border: none;
+  border-radius: 7px;
+
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+
+  text-decoration: none;
+  cursor: pointer;
+
+  white-space: nowrap;
+}
+
+.action-view,
+.action-edit {
+  background: #eeeeee;
+  color: #333333;
+}
+
+.action-view:hover,
+.action-edit:hover {
+  background: #dddddd;
+}
+
+.action-confirm {
+  background: #317544;
+  color: #ffffff;
+}
+
+.action-cancel {
+  background: #c98b22;
+  color: #ffffff;
+}
+
+.action-delete {
+  background: #b83232;
+  color: #ffffff;
+}

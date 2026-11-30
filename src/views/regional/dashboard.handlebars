@@ -543,68 +543,64 @@
 
               <td>
 
-                <div class="table-actions">
+              <div class="table-actions">
+
+  <a
+    href="/regional/registrations/{{id}}"
+    class="action-button action-view"
+  >
+    Ver ficha
+  </a>
+
+  <a
+    href="/regional/registrations/{{id}}/edit"
+    class="action-button action-edit"
+  >
+    Editar
+  </a>
+
+  {{#if ../isAdmin}}
+
+    {{#unless isConfirmed}}
+
+      <button
+        type="button"
+        class="action-button action-confirm change-status"
+        data-registration-id="{{id}}"
+        data-new-status="confirmado"
+      >
+        Confirmar
+      </button>
+
+    {{/unless}}
 
 
-                  <a
-                    href="/regional/registrations/{{id}}/edit"
-                    class="secondary-button"
-                  >
+    {{#unless isCancelled}}
 
-                  <a
-                  href="/regional/registrations/{{id}}"
-                  class="secondary-button"
-                  >Ver ficha
-                  </a>
+      <button
+        type="button"
+        class="action-button action-cancel change-status"
+        data-registration-id="{{id}}"
+        data-new-status="cancelado"
+      >
+        Cancelar
+      </button>
 
-                    Editar
-                  </a>
+    {{/unless}}
 
-                  {{#if ../isAdmin}}
-
-
-                    {{#unless isConfirmed}}
-
-                      <button
-                        type="button"
-                        class="success-button change-status"
-                        data-registration-id="{{id}}"
-                        data-new-status="confirmado"
-                      >
-                        Confirmar
-                      </button>
-
-                    {{/unless}}
+  {{/if}}
 
 
-                    {{#unless isCancelled}}
+  <button
+    type="button"
+    class="action-button action-delete delete-registration"
+    data-registration-id="{{id}}"
+    data-participant-name="{{fullName}}"
+  >
+    Eliminar
+  </button>
 
-                      <button
-                        type="button"
-                        class="warning-button change-status"
-                        data-registration-id="{{id}}"
-                        data-new-status="cancelado"
-                      >
-                        Cancelar
-                      </button>
-
-                    {{/unless}}
-
-
-                  {{/if}}
-
-
-                  <button
-                    type="button"
-                    class="danger-button delete-registration"
-                    data-registration-id="{{id}}"
-                    data-participant-name="{{fullName}}"
-                  >
-                    Eliminar
-                  </button>
-
-
-                </div>
+</div>
 
               </td>
 
