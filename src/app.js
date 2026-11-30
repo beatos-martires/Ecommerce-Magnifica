@@ -1,16 +1,12 @@
 import express from "express";
 import dotenv from "dotenv";
 import { createServer } from "node:http";
-import { Server } from "socket.io";
 import { engine } from "express-handlebars";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import helmet from "helmet";
 
 import { connectDB } from "./config/db.js";
-import productsRouter from "./routes/products.router.js";
-import cartsRouter from "./routes/carts.router.js";
-import viewsRouter from "./routes/views.router.js";
 
 import session from "express-session";
 import MongoStore from "connect-mongo";
@@ -75,13 +71,6 @@ app.use(
 
 // Crear servidor HTTP
 const httpServer = createServer(app);
-
-// Conectar Socket.IO con el servidor HTTP
-const io = new Server(httpServer);
-
-// Guardar Socket.IO dentro de Express.
-// Luego podremos recuperarlo desde las rutas.
-app.set("io", io);
 
 const isProduction =
   process.env.NODE_ENV
@@ -174,6 +163,11 @@ app.use(
   regionalViewsRouter
 );
 
+//ENTRADA PRINCIPAL
+app.get("/", (req, res) => {
+  return res.redirect("/regional");
+});
+
 // Configuración de Handlebars
 app.engine("handlebars", engine());
 app.set("view engine", "handlebars");
@@ -210,22 +204,9 @@ app.use(
 );
 
 // Rutas de la API
-app.use("/api/products", productsRouter);
-app.use("/api/carts", cartsRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/users", usersRouter);
 
-// Rutas de las vistas
-app.use("/", viewsRouter);
-
-// Conexión de Socket.IO
-io.on("connection", (socket) => {
-  console.log(`Cliente conectado: ${socket.id}`);
-
-  socket.on("disconnect", () => {
-    console.log(`Cliente desconectado: ${socket.id}`);
-  });
-});
 
 // Ruta no encontrada
 app.use((req, res) => {
@@ -235,13 +216,11 @@ app.use((req, res) => {
   });
 });
 
-  app.use(
-  notFoundHandler
-);
 
-app.use(
-  errorHandler
-);
+//Errores (SI NINGUNA RUTA COINCIDE)
+app.use(notFoundHandler);
+
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 8080;
 

@@ -1,13 +1,12 @@
 {
-  "name": "magnifica",
+  "name": "Encuentro-regional-NOA",
   "version": "1.0.0",
-  "description": "E-commerce de artículos religiosos",
+  "description": "Sistema de preinscripciones para el Encuentro Regional NOA",
   "main": "index.js",
   "type": "module",
   "scripts": {
     "start": "node src/app.js",
     "dev": "nodemon src/app.js",
-    "seed:products": "node src/scripts/seedProducts.js",
     "seed:admin": "node src/scripts/seedAdmin.js",
     "seed:event": "node src/scripts/seedEvent.js"
   },
@@ -25,12 +24,11 @@
     "dotenv": "^17.0.0",
     "exceljs": "^4.4.0",
     "express": "^5.0.0",
-    "express-handlebars": "^8.0.0",
+    "express-handlebars": "^9.0.6",
     "express-rate-limit": "^8.7.5",
     "express-session": "^1.19.0",
     "helmet": "^8.3.0",
-    "mongoose": "^9.0.0",
-    "socket.io": "^4.0.0"
+    "mongoose": "^9.0.0"
   },
   "devDependencies": {
     "nodemon": "^3.0.0"
