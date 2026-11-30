@@ -1,0 +1,511 @@
+<section>
+
+  <div class="dashboard-header">
+
+    <div>
+
+      <p class="eyebrow">
+        Ficha del participante
+      </p>
+
+      <h1>
+        {{registration.personal.fullName}}
+      </h1>
+
+      <span
+        class="status {{statusClass}}"
+      >
+        {{registration.status}}
+      </span>
+
+    </div>
+
+
+    <div class="detail-actions">
+
+      <a
+        href="/regional"
+        class="secondary-button"
+      >
+        ← Volver
+      </a>
+
+
+      <a
+        href="/regional/registrations/{{registration._id}}/edit"
+        class="primary-button"
+      >
+        Editar
+      </a>
+
+
+      <button
+        type="button"
+        class="secondary-button"
+        onclick="window.print()"
+      >
+        Imprimir ficha
+      </button>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- DATOS PERSONALES -->
+
+  <section class="detail-section">
+
+    <h2>
+      Datos personales
+    </h2>
+
+
+    <div class="detail-grid">
+
+
+      <div class="detail-item">
+
+        <span>
+          Nombre completo
+        </span>
+
+        <strong>
+          {{registration.personal.fullName}}
+        </strong>
+
+      </div>
+
+
+      <div class="detail-item">
+
+        <span>
+          DNI
+        </span>
+
+        <strong>
+          {{registration.personal.dni}}
+        </strong>
+
+      </div>
+
+
+      <div class="detail-item">
+
+        <span>
+          Fecha de nacimiento
+        </span>
+
+        <strong>
+          {{birthDate}}
+        </strong>
+
+      </div>
+
+
+      <div class="detail-item">
+
+        <span>
+          Edad
+        </span>
+
+        <strong>
+          {{age}} años
+        </strong>
+
+      </div>
+
+
+      <div class="detail-item">
+
+        <span>
+          Teléfono
+        </span>
+
+        <strong>
+          {{registration.personal.phone}}
+        </strong>
+
+      </div>
+
+
+      <div class="detail-item">
+
+        <span>
+          Correo electrónico
+        </span>
+
+        <strong>
+          {{registration.personal.email}}
+        </strong>
+
+      </div>
+
+
+      <div class="detail-item">
+
+        <span>
+          Localidad
+        </span>
+
+        <strong>
+          {{registration.personal.city}}
+        </strong>
+
+      </div>
+
+
+      <div class="detail-item">
+
+        <span>
+          Provincia
+        </span>
+
+        <strong>
+          {{registration.personal.province}}
+        </strong>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+
+  <!-- DATOS PASTORALES -->
+
+  <section class="detail-section">
+
+    <h2>
+      Datos pastorales
+    </h2>
+
+
+    <div class="detail-grid">
+
+
+      <div class="detail-item">
+
+        <span>
+          Participa como
+        </span>
+
+        <strong>
+          {{registration.pastoral.participationType}}
+        </strong>
+
+      </div>
+
+
+      <div class="detail-item">
+
+        <span>
+          Diócesis
+        </span>
+
+        <strong>
+          {{registration.pastoral.diocese}}
+        </strong>
+
+      </div>
+
+
+      <div class="detail-item">
+
+        <span>
+          Parroquia
+        </span>
+
+        <strong>
+          {{registration.pastoral.parish}}
+        </strong>
+
+      </div>
+
+
+      <div class="detail-item">
+
+        <span>
+          Comunidad / grupo
+        </span>
+
+        <strong>
+          {{registration.pastoral.community}}
+        </strong>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+
+  <!-- EMERGENCIA -->
+
+  <section class="detail-section">
+
+    <h2>
+      Contacto de emergencia
+    </h2>
+
+
+    <div class="detail-grid">
+
+
+      <div class="detail-item">
+
+        <span>
+          Nombre
+        </span>
+
+        <strong>
+          {{registration.emergencyContact.fullName}}
+        </strong>
+
+      </div>
+
+
+      <div class="detail-item">
+
+        <span>
+          Vínculo
+        </span>
+
+        <strong>
+          {{registration.emergencyContact.relationship}}
+        </strong>
+
+      </div>
+
+
+      <div class="detail-item">
+
+        <span>
+          Teléfono
+        </span>
+
+        <strong>
+          {{registration.emergencyContact.phone}}
+        </strong>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+
+  <!-- MENOR -->
+
+  {{#if isMinor}}
+
+    <section class="detail-section guardian-section">
+
+      <h2>
+        Adulto responsable
+      </h2>
+
+
+      <div class="detail-grid">
+
+
+        <div class="detail-item">
+
+          <span>
+            Nombre
+          </span>
+
+          <strong>
+            {{registration.guardian.fullName}}
+          </strong>
+
+        </div>
+
+
+        <div class="detail-item">
+
+          <span>
+            Vínculo
+          </span>
+
+          <strong>
+            {{registration.guardian.relationship}}
+          </strong>
+
+        </div>
+
+
+        <div class="detail-item">
+
+          <span>
+            Teléfono
+          </span>
+
+          <strong>
+            {{registration.guardian.phone}}
+          </strong>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  {{/if}}
+
+
+
+  <!-- SALUD -->
+
+  <section class="detail-section health-detail">
+
+    <h2>
+      Salud y necesidades particulares
+    </h2>
+
+
+    <div class="detail-grid">
+
+
+      <div class="detail-item">
+
+        <span>
+          Condición de salud
+        </span>
+
+        <strong>
+          {{registration.health.conditions}}
+        </strong>
+
+      </div>
+
+
+      <div class="detail-item">
+
+        <span>
+          Alergias
+        </span>
+
+        <strong>
+          {{registration.health.allergies}}
+        </strong>
+
+      </div>
+
+
+      <div class="detail-item">
+
+        <span>
+          Accesibilidad
+        </span>
+
+        <strong>
+          {{registration.health.accessibilityNeeds}}
+        </strong>
+
+      </div>
+
+
+      <div class="detail-item">
+
+        <span>
+          Dieta especial
+        </span>
+
+        <strong>
+          {{registration.health.specialDiet}}
+        </strong>
+
+      </div>
+
+
+      <div class="detail-item">
+
+        <span>
+          Medicación
+        </span>
+
+        <strong>
+          {{registration.health.medication}}
+        </strong>
+
+      </div>
+
+
+      <div class="detail-item full-detail">
+
+        <span>
+          Observaciones
+        </span>
+
+        <strong>
+          {{registration.health.observations}}
+        </strong>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+
+  <!-- REGISTRO -->
+
+  <section class="detail-section">
+
+    <h2>
+      Información de la inscripción
+    </h2>
+
+
+    <div class="detail-grid">
+
+
+      <div class="detail-item">
+
+        <span>
+          Estado
+        </span>
+
+        <strong>
+          {{registration.status}}
+        </strong>
+
+      </div>
+
+
+      <div class="detail-item">
+
+        <span>
+          Cargado por
+        </span>
+
+        <strong>
+          {{registration.createdBy.fullName}}
+        </strong>
+
+      </div>
+
+
+      <div class="detail-item">
+
+        <span>
+          Fecha de carga
+        </span>
+
+        <strong>
+          {{createdAt}}
+        </strong>
+
+      </div>
+
+    </div>
+
+  </section>
+
+</section>

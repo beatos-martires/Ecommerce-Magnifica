@@ -774,3 +774,215 @@ textarea {
 .filter-actions button {
   white-space: nowrap;
 }
+
+/* FICHA INDIVIDUAL */
+
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.detail-section {
+  margin-bottom: 22px;
+  padding: 24px;
+
+  background: #ffffff;
+
+  border: 1px solid #e1e1e1;
+  border-radius: 12px;
+}
+
+.detail-section h2 {
+  margin-top: 0;
+  margin-bottom: 20px;
+
+  color: #7a1f2b;
+
+  font-size: 19px;
+}
+
+.detail-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      3,
+      minmax(0, 1fr)
+    );
+
+  gap: 18px;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+
+  gap: 5px;
+}
+
+.detail-item span {
+  color: #777777;
+
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.detail-item strong {
+  font-size: 15px;
+  font-weight: 600;
+
+  overflow-wrap: anywhere;
+}
+
+.full-detail {
+  grid-column: 1 / -1;
+}
+
+.health-detail {
+  border-left: 4px solid #7a1f2b;
+}
+
+
+@media (max-width: 800px) {
+
+  .detail-grid {
+    grid-template-columns:
+      repeat(
+        2,
+        minmax(0, 1fr)
+      );
+  }
+
+}
+
+
+@media (max-width: 550px) {
+
+  .detail-grid {
+    grid-template-columns:
+      1fr;
+  }
+
+}
+
+
+/* IMPRESIÓN */
+
+@media print {
+
+  .regional-header,
+  .regional-footer,
+  .detail-actions {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff;
+  }
+
+  .regional-main {
+    width: 100%;
+    margin: 0;
+  }
+
+  .detail-section {
+    break-inside: avoid;
+
+    box-shadow: none;
+  }
+
+}
+
+/* EXPORTACIONES POR EQUIPO */
+
+.team-exports {
+  margin-bottom: 30px;
+  padding: 24px;
+
+  background: #ffffff;
+
+  border: 1px solid #e1e1e1;
+  border-radius: 12px;
+}
+
+.team-exports-header h2 {
+  margin: 0;
+
+  color: #7a1f2b;
+}
+
+.team-exports-header p {
+  color: #666666;
+}
+
+.export-cards {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      auto-fit,
+      minmax(210px, 1fr)
+    );
+
+  gap: 14px;
+
+  margin-top: 20px;
+}
+
+.export-card {
+  display: flex;
+  flex-direction: column;
+
+  gap: 8px;
+
+  padding: 18px;
+
+  color: #333333;
+
+  text-decoration: none;
+
+  border: 1px solid #dddddd;
+  border-radius: 9px;
+
+  background: #fafafa;
+
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.export-card:hover {
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 5px 15px
+    rgba(0, 0, 0, 0.07);
+}
+
+.export-card strong {
+  color: #7a1f2b;
+
+  font-size: 17px;
+}
+
+.export-card span {
+  flex-grow: 1;
+
+  color: #666666;
+
+  font-size: 13px;
+
+  line-height: 1.5;
+}
+
+.export-card b {
+  margin-top: 8px;
+
+  font-size: 13px;
+}
+
+.sensitive-export {
+  border-left:
+    4px solid #a63232;
+}

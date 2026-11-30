@@ -813,3 +813,175 @@ export const renderEditRegistration =
       next(error);
     }
   };
+
+  /**
+ * FICHA INDIVIDUAL
+ */
+export const renderRegistrationDetail =
+  async (
+    req,
+    res,
+    next
+  ) => {
+
+    try {
+
+      const { id } =
+        req.params;
+
+
+      if (
+        !mongoose
+          .isValidObjectId(id)
+      ) {
+
+        return res
+          .status(400)
+          .render(
+            "regional/error",
+            {
+              layout:
+                "regional",
+
+              title:
+                "ID no válido",
+
+              message:
+                "El identificador de la inscripción no es válido.",
+            }
+          );
+      }
+
+
+      const activeEvent =
+        await eventMongoDAO
+          .getActive();
+
+
+      if (!activeEvent) {
+
+        return res
+          .status(404)
+          .render(
+            "regional/error",
+            {
+              layout:
+                "regional",
+
+              title:
+                "Evento no disponible",
+
+              message:
+                "No existe un evento activo.",
+            }
+          );
+      }
+
+
+      const registration =
+        await registrationMongoDAO
+          .getById({
+
+            id,
+
+            eventId:
+              activeEvent._id,
+
+            userId:
+              req.session.user.id,
+
+            role:
+              req.session.user.role,
+
+          });
+
+
+      /*
+       * Acá vuelve a funcionar nuestra
+       * regla de seguridad:
+       *
+       * ADMIN → cualquiera.
+       * RESPONSABLE → solamente propias.
+       */
+      if (!registration) {
+
+        return res
+          .status(404)
+          .render(
+            "regional/error",
+            {
+              layout:
+                "regional",
+
+              title:
+                "Inscripción no encontrada",
+
+              message:
+                "La inscripción no existe o no tiene permiso para verla.",
+            }
+          );
+      }
+
+
+      const age =
+        calculateAge(
+
+          registration
+            .personal
+            .birthDate,
+
+          activeEvent.startDate ??
+            new Date()
+        );
+
+
+      const birthDate =
+        formatDate(
+          registration
+            .personal
+            .birthDate
+        );
+
+
+      const createdAt =
+        formatDate(
+          registration
+            .createdAt
+        );
+
+
+      return res.render(
+        "regional/registration-detail",
+        {
+          layout:
+            "regional",
+
+          title:
+            registration
+              .personal
+              .fullName,
+
+          registration,
+
+          age,
+
+          birthDate,
+
+          createdAt,
+
+          isMinor:
+            age < 18,
+
+          statusClass:
+            `status-${registration.status}`,
+        }
+      );
+
+
+    } catch (error) {
+
+      next(error);
+
+    }
+
+  };

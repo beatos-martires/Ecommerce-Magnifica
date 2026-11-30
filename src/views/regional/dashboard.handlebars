@@ -550,11 +550,128 @@
                     href="/regional/registrations/{{id}}/edit"
                     class="secondary-button"
                   >
+
+                  <a
+                  href="/regional/registrations/{{id}}"
+                  class="secondary-button"
+                  >Ver ficha
+                  </a>
+
                     Editar
                   </a>
 
-
                   {{#if ../isAdmin}}
+
+                  <section class="team-exports">
+
+  <div class="team-exports-header">
+
+    <div>
+
+      <h2>
+        Listados para equipos
+      </h2>
+
+      <p>
+        Estos archivos incluyen únicamente
+        participantes confirmados.
+      </p>
+
+    </div>
+
+  </div>
+
+
+  <div class="export-cards">
+
+
+    <a
+      href="/api/exports/accreditation.xlsx"
+      class="export-card"
+    >
+
+      <strong>
+        Acreditación
+      </strong>
+
+      <span>
+        Identidad, diócesis,
+        participación y estado.
+      </span>
+
+      <b>
+        Descargar Excel
+      </b>
+
+    </a>
+
+
+    <a
+      href="/api/exports/kitchen.xlsx"
+      class="export-card"
+    >
+
+      <strong>
+        Cocina
+      </strong>
+
+      <span>
+        Dietas especiales
+        y alergias informadas.
+      </span>
+
+      <b>
+        Descargar Excel
+      </b>
+
+    </a>
+
+
+    <a
+      href="/api/exports/health.xlsx"
+      class="export-card sensitive-export"
+    >
+
+      <strong>
+        Salud
+      </strong>
+
+      <span>
+        Información médica,
+        medicación y emergencias.
+      </span>
+
+      <b>
+        Descargar Excel
+      </b>
+
+    </a>
+
+
+    <a
+      href="/api/exports/coordination.xlsx"
+      class="export-card"
+    >
+
+      <strong>
+        Coordinación
+      </strong>
+
+      <span>
+        Información pastoral
+        y contacto.
+      </span>
+
+      <b>
+        Descargar Excel
+      </b>
+
+    </a>
+
+
+  </div>
+
+</section>
 
 
                     {{#unless isConfirmed}}

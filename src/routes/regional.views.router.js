@@ -7,6 +7,7 @@ import {
   renderDashboard,
   renderNewRegistration,
   renderEditRegistration,
+  renderRegistrationDetail,
 } from "../controllers/regional.views.controller.js";
 
 import {
@@ -52,6 +53,12 @@ router.get(
   "/registrations/:id/edit",
   requireAuthView,
   renderEditRegistration
+);
+
+router.get(
+  "/registrations/:id",
+  requireAuthView,
+  renderRegistrationDetail
 );
 
 router.get(
