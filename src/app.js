@@ -158,9 +158,22 @@ app.use(
   exportsRouter
 );
 
+//VISTA REGIONAL DEL NOA
 app.use(
   "/regional",
   regionalViewsRouter
+);
+
+//HEALTH CHECK
+app.get(
+  "/health",
+  (req, res) => {
+    return res
+      .status(200)
+      .json({
+        status: "ok",
+      });
+  }
 );
 
 //ENTRADA PRINCIPAL
@@ -222,18 +235,33 @@ app.use(notFoundHandler);
 
 app.use(errorHandler);
 
-const PORT = process.env.PORT || 8080;
+const PORT =
+  process.env.PORT || 8080;
 
-/**
- * Primero conecta MongoDB.
- * Después inicia el servidor.
- */
 const startServer = async () => {
-  await connectDB();
+  try {
 
-  httpServer.listen(PORT, () => {
-    console.log(`Servidor funcionando en http://localhost:${PORT}`);
-  });
+    await connectDB();
+
+    app.listen(
+      PORT,
+      "0.0.0.0",
+      () => {
+        console.log(
+          `Servidor funcionando en puerto ${PORT}`
+        );
+      }
+    );
+
+  } catch (error) {
+
+    console.error(
+      "No se pudo iniciar el servidor:",
+      error.message
+    );
+
+    process.exit(1);
+  }
 };
 
 startServer();

@@ -11,10 +11,6 @@ export const connectDB = async () => {
     // Diagnóstico seguro: no muestra la contraseña
     const parsedUri = new URL(uri);
 
-    console.log("Usuario leído:", decodeURIComponent(parsedUri.username));
-    console.log("Servidor leído:", parsedUri.hostname);
-    console.log("Base escrita en la URI:", parsedUri.pathname);
-    console.log("Contiene signos < >:", /[<>]/.test(uri));
 
     await mongoose.connect(uri, {
       dbName: "regional_noa",
