@@ -11,6 +11,10 @@ import productsRouter from "./routes/products.router.js";
 import cartsRouter from "./routes/carts.router.js";
 import viewsRouter from "./routes/views.router.js";
 
+import session from "express-session";
+import MongoStore from "connect-mongo";
+import authRouter from "./routes/auth.router.js";
+import usersRouter from "./routes/users.router.js";
 
 // Cargar las variables del archivo .env
 dotenv.config({
@@ -38,6 +42,42 @@ app.set("io", io);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, "public")));
+app.use(
+  session({
+    name: "regionalNoa.sid",
+
+    secret:
+      process.env.SESSION_SECRET,
+
+    resave: false,
+
+    saveUninitialized: false,
+
+    store: MongoStore.create({
+      mongoUrl:
+        process.env.MONGO_URI,
+
+      dbName: "ecommerce",
+
+      collectionName:
+        "sessions",
+    }),
+
+    cookie: {
+      httpOnly: true,
+
+      secure: false,
+
+      sameSite: "lax",
+
+      maxAge:
+        1000 *
+        60 *
+        60 *
+        8,
+    },
+  })
+);
 
 // Configuración de Handlebars
 app.engine("handlebars", engine());
@@ -47,6 +87,8 @@ app.set("views", path.join(__dirname, "views"));
 // Rutas de la API
 app.use("/api/products", productsRouter);
 app.use("/api/carts", cartsRouter);
+app.use("/api/auth", authRouter);
+app.use("/api/users", usersRouter);
 
 // Rutas de las vistas
 app.use("/", viewsRouter);
