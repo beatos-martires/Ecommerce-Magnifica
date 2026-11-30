@@ -3,6 +3,9 @@ import { Router } from "express";
 import {
   getUsers,
   createUser,
+  updateUser,
+  updateUserActive,
+  resetUserPassword,
 } from "../controllers/users.controller.js";
 
 import {

@@ -1,8 +1,345 @@
 import bcrypt from "bcryptjs";
 
+import mongoose
+  from "mongoose";
+
 import {
   userMongoDAO,
 } from "../dao/mongo/UserMongoDAO.js";
+
+/**
+ * PUT /api/users/:id
+ *
+ * Solo ADMIN.
+ */
+export const updateUser = async (
+  req,
+  res,
+  next
+) => {
+  try {
+
+    const { id } =
+      req.params;
+
+
+    if (
+      !mongoose
+        .isValidObjectId(id)
+    ) {
+      return res
+        .status(400)
+        .json({
+          status: "error",
+
+          message:
+            "El ID del usuario no es válido",
+        });
+    }
+
+
+    const user =
+      await userMongoDAO
+        .findById(id);
+
+
+    if (
+      !user ||
+      user.role !==
+      "responsable"
+    ) {
+      return res
+        .status(404)
+        .json({
+          status: "error",
+
+          message:
+            "Responsable no encontrado",
+        });
+    }
+
+
+    const {
+      fullName,
+      email,
+      diocese,
+      parish,
+      community,
+    } = req.body;
+
+
+    if (
+      !fullName ||
+      !email
+    ) {
+      return res
+        .status(400)
+        .json({
+          status: "error",
+
+          message:
+            "Nombre y correo son obligatorios",
+        });
+    }
+
+
+    const updated =
+      await userMongoDAO
+        .updateById(
+          id,
+          {
+            fullName,
+
+            email:
+              email
+                .toLowerCase()
+                .trim(),
+
+            diocese:
+              diocese ?? "",
+
+            parish:
+              parish ?? "",
+
+            community:
+              community ?? "",
+          }
+        );
+
+
+    return res
+      .status(200)
+      .json({
+        status:
+          "success",
+
+        message:
+          "Responsable actualizado correctamente",
+
+        payload:
+          updated,
+      });
+
+  } catch (error) {
+
+    if (
+      error.code === 11000
+    ) {
+      return res
+        .status(409)
+        .json({
+          status: "error",
+
+          message:
+            "Ya existe un usuario con ese correo electrónico",
+        });
+    }
+
+    next(error);
+  }
+};
+
+/**
+ * PATCH /api/users/:id/active
+ */
+export const updateUserActive =
+  async (
+    req,
+    res,
+    next
+  ) => {
+
+    try {
+
+      const { id } =
+        req.params;
+
+      const { active } =
+        req.body;
+
+
+      if (
+        !mongoose
+          .isValidObjectId(id)
+      ) {
+        return res
+          .status(400)
+          .json({
+            status: "error",
+
+            message:
+              "El ID del usuario no es válido",
+          });
+      }
+
+
+      if (
+        typeof active
+        !== "boolean"
+      ) {
+        return res
+          .status(400)
+          .json({
+            status: "error",
+
+            message:
+              "El valor active debe ser true o false",
+          });
+      }
+
+
+      const user =
+        await userMongoDAO
+          .findById(id);
+
+
+      if (
+        !user ||
+        user.role !==
+        "responsable"
+      ) {
+        return res
+          .status(404)
+          .json({
+            status: "error",
+
+            message:
+              "Responsable no encontrado",
+          });
+      }
+
+
+      const updated =
+        await userMongoDAO
+          .setActive(
+            id,
+            active
+          );
+
+
+      return res
+        .status(200)
+        .json({
+          status:
+            "success",
+
+          message:
+            active
+              ? "Responsable activado correctamente"
+              : "Responsable desactivado correctamente",
+
+          payload:
+            updated,
+        });
+
+    } catch (error) {
+
+      next(error);
+
+    }
+  };
+
+  /**
+ * PATCH /api/users/:id/password
+ */
+export const resetUserPassword =
+  async (
+    req,
+    res,
+    next
+  ) => {
+
+    try {
+
+      const { id } =
+        req.params;
+
+      const { password } =
+        req.body;
+
+
+      if (
+        !mongoose
+          .isValidObjectId(id)
+      ) {
+        return res
+          .status(400)
+          .json({
+            status: "error",
+
+            message:
+              "El ID del usuario no es válido",
+          });
+      }
+
+
+      if (
+        !password ||
+        password.length < 8
+      ) {
+        return res
+          .status(400)
+          .json({
+            status: "error",
+
+            message:
+              "La contraseña debe tener al menos 8 caracteres",
+          });
+      }
+
+
+      const user =
+        await userMongoDAO
+          .findById(id);
+
+
+      if (
+        !user ||
+        user.role !==
+        "responsable"
+      ) {
+        return res
+          .status(404)
+          .json({
+            status: "error",
+
+            message:
+              "Responsable no encontrado",
+          });
+      }
+
+
+      const passwordHash =
+        await bcrypt.hash(
+          password,
+          12
+        );
+
+
+      await userMongoDAO
+        .updatePassword(
+          id,
+          passwordHash
+        );
+
+
+      return res
+        .status(200)
+        .json({
+          status:
+            "success",
+
+          message:
+            "Contraseña actualizada correctamente",
+        });
+
+    } catch (error) {
+
+      next(error);
+
+    }
+  };
+
 
 /**
  * GET /api/users

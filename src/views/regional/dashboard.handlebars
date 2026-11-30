@@ -1,0 +1,617 @@
+<section>
+
+  <div class="dashboard-header">
+
+    <div>
+
+      <p class="eyebrow">
+        {{event.name}}
+      </p>
+
+      <h1>
+        Preinscripciones
+      </h1>
+
+      {{#if isAdmin}}
+
+        <p>
+          Administración general del
+          Encuentro Regional NOA.
+        </p>
+
+      {{else}}
+
+        <p>
+          Participantes registrados
+          desde su usuario.
+        </p>
+
+      {{/if}}
+
+    </div>
+
+
+    <a
+      href="/regional/registrations/new"
+      class="primary-button"
+    >
+      + Nueva preinscripción
+    </a>
+
+  </div>
+
+
+  <!-- ESTADÍSTICAS GENERALES -->
+
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <span>
+        Total
+      </span>
+
+      <strong>
+        {{total}}
+      </strong>
+    </div>
+
+
+    <div class="stat-card">
+      <span>
+        Preinscriptos
+      </span>
+
+      <strong>
+        {{preRegistered}}
+      </strong>
+    </div>
+
+
+    <div class="stat-card">
+      <span>
+        Confirmados
+      </span>
+
+      <strong>
+        {{confirmed}}
+      </strong>
+    </div>
+
+
+    <div class="stat-card">
+      <span>
+        Cancelados
+      </span>
+
+      <strong>
+        {{cancelled}}
+      </strong>
+    </div>
+
+  </div>
+
+
+  {{#if isAdmin}}
+
+    <section class="admin-summary">
+
+      <h2>
+        Resumen del encuentro
+      </h2>
+
+
+      <div class="summary-grid">
+
+
+        <div class="summary-card">
+
+          <span>
+            Encuentristas
+          </span>
+
+          <strong>
+            {{encuentristas}}
+          </strong>
+
+        </div>
+
+
+        <div class="summary-card">
+
+          <span>
+            Servidores
+          </span>
+
+          <strong>
+            {{servidores}}
+          </strong>
+
+        </div>
+
+
+        <div class="summary-card">
+
+          <span>
+            Sacerdotes
+          </span>
+
+          <strong>
+            {{sacerdotes}}
+          </strong>
+
+        </div>
+
+
+        <div class="summary-card">
+
+          <span>
+            Consagrados/as
+          </span>
+
+          <strong>
+            {{consagrados}}
+          </strong>
+
+        </div>
+
+
+        <div class="summary-card">
+
+          <span>
+            Celíacos
+          </span>
+
+          <strong>
+            {{celiacs}}
+          </strong>
+
+        </div>
+
+
+        <div class="summary-card">
+
+          <span>
+            Vegetarianos
+          </span>
+
+          <strong>
+            {{vegetarians}}
+          </strong>
+
+        </div>
+
+
+        <div class="summary-card">
+
+          <span>
+            Información de salud
+          </span>
+
+          <strong>
+            {{healthCases}}
+          </strong>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  {{/if}}
+
+
+  <!-- FILTROS -->
+
+  <section class="filters-panel">
+
+    <form
+      method="GET"
+      action="/regional"
+      class="filters-grid"
+    >
+
+
+      <div class="form-field">
+
+        <label for="search">
+          Buscar
+        </label>
+
+        <input
+          id="search"
+          name="search"
+          type="text"
+          placeholder="Nombre o DNI"
+          value="{{searchValue}}"
+        >
+
+      </div>
+
+
+      <div class="form-field">
+
+        <label for="status">
+          Estado
+        </label>
+
+        <select
+          id="status"
+          name="status"
+        >
+
+          <option value="">
+            Todos
+          </option>
+
+          <option
+            value="preinscripto"
+            {{#if isStatusPre}}
+              selected
+            {{/if}}
+          >
+            Preinscripto
+          </option>
+
+          <option
+            value="confirmado"
+            {{#if isStatusConfirmed}}
+              selected
+            {{/if}}
+          >
+            Confirmado
+          </option>
+
+          <option
+            value="cancelado"
+            {{#if isStatusCancelled}}
+              selected
+            {{/if}}
+          >
+            Cancelado
+          </option>
+
+        </select>
+
+      </div>
+
+
+      <div class="form-field">
+
+        <label for="participationType">
+          Participa como
+        </label>
+
+        <select
+          id="participationType"
+          name="participationType"
+        >
+
+          <option value="">
+            Todos
+          </option>
+
+          <option
+            value="encuentrista"
+            {{#if isParticipationEncuentrista}}
+              selected
+            {{/if}}
+          >
+            Encuentrista
+          </option>
+
+          <option
+            value="servidor"
+            {{#if isParticipationServidor}}
+              selected
+            {{/if}}
+          >
+            Servidor
+          </option>
+
+          <option
+            value="sacerdote"
+            {{#if isParticipationSacerdote}}
+              selected
+            {{/if}}
+          >
+            Sacerdote
+          </option>
+
+          <option
+            value="consagrado"
+            {{#if isParticipationConsagrado}}
+              selected
+            {{/if}}
+          >
+            Consagrado/a
+          </option>
+
+        </select>
+
+      </div>
+
+
+      <div class="form-field">
+
+        <label for="diocese">
+          Diócesis
+        </label>
+
+        <select
+          id="diocese"
+          name="diocese"
+        >
+
+          <option value="">
+            Todas
+          </option>
+
+          {{#each dioceses}}
+
+            <option
+              value="{{name}}"
+              {{#if selected}}
+                selected
+              {{/if}}
+            >
+              {{name}}
+            </option>
+
+          {{/each}}
+
+        </select>
+
+      </div>
+
+
+      <div class="filter-actions">
+
+        <button
+          type="submit"
+          class="primary-button"
+        >
+          Aplicar filtros
+        </button>
+
+
+        <a
+          href="/regional"
+          class="secondary-button"
+        >
+          Limpiar
+        </a>
+
+      </div>
+
+    </form>
+
+  </section>
+
+
+  <p class="results-information">
+
+    Mostrando
+    <strong>
+      {{filteredTotal}}
+    </strong>
+    de
+    <strong>
+      {{total}}
+    </strong>
+    inscripciones.
+
+  </p>
+
+
+  <div
+    id="dashboard-message"
+    class="message"
+  ></div>
+
+
+  {{#if hasRegistrations}}
+
+    <div class="table-container">
+
+      <table class="registrations-table">
+
+        <thead>
+
+          <tr>
+
+            <th>
+              Participante
+            </th>
+
+            <th>
+              DNI
+            </th>
+
+            <th>
+              Edad
+            </th>
+
+            <th>
+              Participa como
+            </th>
+
+            <th>
+              Diócesis
+            </th>
+
+            <th>
+              Estado
+            </th>
+
+
+            {{#if isAdmin}}
+
+              <th>
+                Cargado por
+              </th>
+
+            {{/if}}
+
+
+            <th>
+              Acciones
+            </th>
+
+          </tr>
+
+        </thead>
+
+
+        <tbody>
+
+
+          {{#each registrations}}
+
+            <tr>
+
+              <td>
+
+                <strong>
+                  {{fullName}}
+                </strong>
+
+                <br>
+
+                <small>
+                  {{parish}}
+                </small>
+
+              </td>
+
+
+              <td>
+                {{dni}}
+              </td>
+
+
+              <td>
+                {{age}}
+              </td>
+
+
+              <td>
+                {{participationType}}
+              </td>
+
+
+              <td>
+                {{diocese}}
+              </td>
+
+
+              <td>
+
+                <span
+                  class="status {{statusClass}}"
+                >
+                  {{status}}
+                </span>
+
+              </td>
+
+
+              {{#if ../isAdmin}}
+
+                <td>
+                  {{createdByName}}
+                </td>
+
+              {{/if}}
+
+
+              <td>
+
+                <div class="table-actions">
+
+
+                  <a
+                    href="/regional/registrations/{{id}}/edit"
+                    class="secondary-button"
+                  >
+                    Editar
+                  </a>
+
+
+                  {{#if ../isAdmin}}
+
+
+                    {{#unless isConfirmed}}
+
+                      <button
+                        type="button"
+                        class="success-button change-status"
+                        data-registration-id="{{id}}"
+                        data-new-status="confirmado"
+                      >
+                        Confirmar
+                      </button>
+
+                    {{/unless}}
+
+
+                    {{#unless isCancelled}}
+
+                      <button
+                        type="button"
+                        class="warning-button change-status"
+                        data-registration-id="{{id}}"
+                        data-new-status="cancelado"
+                      >
+                        Cancelar
+                      </button>
+
+                    {{/unless}}
+
+
+                  {{/if}}
+
+
+                  <button
+                    type="button"
+                    class="danger-button delete-registration"
+                    data-registration-id="{{id}}"
+                    data-participant-name="{{fullName}}"
+                  >
+                    Eliminar
+                  </button>
+
+
+                </div>
+
+              </td>
+
+            </tr>
+
+          {{/each}}
+
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+
+  {{else}}
+
+    <div class="empty-state">
+
+      <h2>
+        No se encontraron inscripciones
+      </h2>
+
+      <p>
+        Probá modificando los filtros
+        utilizados.
+      </p>
+
+    </div>
+
+  {{/if}}
+
+</section>

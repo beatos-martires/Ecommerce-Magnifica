@@ -1,0 +1,563 @@
+<section>
+
+  <div class="dashboard-header">
+
+    <div>
+
+      <p class="eyebrow">
+        {{event.name}}
+      </p>
+
+      <h1>
+        {{formTitle}}
+      </h1>
+
+      <p>
+        {{formDescription}}
+      </p>
+
+    </div>
+
+
+    <a
+      href="/regional"
+      class="secondary-button"
+    >
+      ← Volver
+    </a>
+
+  </div>
+
+
+  <form
+    id="registration-form"
+    data-mode="{{mode}}"
+    data-registration-id="{{registrationId}}"
+  >
+
+
+    <!-- DATOS PERSONALES -->
+
+    <section class="form-section">
+
+      <h2>
+        1. Datos personales
+      </h2>
+
+      <div class="form-grid">
+
+
+        <div class="form-field full-width">
+
+          <label for="fullName">
+            Nombre completo
+            <span class="required">*</span>
+          </label>
+
+          <input
+            id="fullName"
+            type="text"
+            value="{{registration.personal.fullName}}"
+            required
+          >
+
+        </div>
+
+
+        <div class="form-field">
+
+          <label for="birthDate">
+            Fecha de nacimiento
+            <span class="required">*</span>
+          </label>
+
+          <input
+            id="birthDate"
+            type="date"
+            value="{{birthDate}}"
+            required
+          >
+
+          <small id="age-text"></small>
+
+        </div>
+
+
+        <div class="form-field">
+
+          <label for="dni">
+            DNI
+            <span class="required">*</span>
+          </label>
+
+          <input
+            id="dni"
+            type="text"
+            value="{{registration.personal.dni}}"
+            required
+          >
+
+        </div>
+
+
+        <div class="form-field">
+
+          <label for="phone">
+            Teléfono
+            <span class="required">*</span>
+          </label>
+
+          <input
+            id="phone"
+            type="tel"
+            value="{{registration.personal.phone}}"
+            required
+          >
+
+        </div>
+
+
+        <div class="form-field">
+
+          <label for="email">
+            Correo electrónico
+          </label>
+
+          <input
+            id="email"
+            type="email"
+            value="{{registration.personal.email}}"
+          >
+
+        </div>
+
+
+        <div class="form-field">
+
+          <label for="city">
+            Localidad
+            <span class="required">*</span>
+          </label>
+
+          <input
+            id="city"
+            type="text"
+            value="{{registration.personal.city}}"
+            required
+          >
+
+        </div>
+
+
+        <div class="form-field">
+
+          <label for="province">
+            Provincia
+            <span class="required">*</span>
+          </label>
+
+          <input
+            id="province"
+            type="text"
+            value="{{registration.personal.province}}"
+            required
+          >
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ADULTO RESPONSABLE -->
+
+    <section
+      id="guardian-section"
+      class="form-section guardian-section {{#unless isMinor}}hidden{{/unless}}"
+    >
+
+      <h2>
+        Adulto responsable
+      </h2>
+
+      <p class="form-section-description">
+        Obligatorio para participantes
+        menores de 18 años.
+      </p>
+
+
+      <div class="form-grid">
+
+        <div class="form-field">
+
+          <label for="guardianName">
+            Nombre completo
+          </label>
+
+          <input
+            id="guardianName"
+            type="text"
+            value="{{registration.guardian.fullName}}"
+          >
+
+        </div>
+
+
+        <div class="form-field">
+
+          <label for="guardianRelationship">
+            Vínculo
+          </label>
+
+          <input
+            id="guardianRelationship"
+            type="text"
+            placeholder="Ej.: madre, padre, tutor"
+            value="{{registration.guardian.relationship}}"
+          >
+
+        </div>
+
+
+        <div class="form-field">
+
+          <label for="guardianPhone">
+            Teléfono
+          </label>
+
+          <input
+            id="guardianPhone"
+            type="tel"
+            value="{{registration.guardian.phone}}"
+          >
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- PASTORAL -->
+
+    <section class="form-section">
+
+      <h2>
+        2. Datos pastorales
+      </h2>
+
+
+      <div class="form-grid">
+
+
+        <div class="form-field">
+
+          <label for="participationType">
+            Participa como
+            <span class="required">*</span>
+          </label>
+
+          <select
+            id="participationType"
+            required
+          >
+
+            <option value="">
+              Seleccionar
+            </option>
+
+            <option
+              value="encuentrista"
+              {{#if isEncuentrista}}selected{{/if}}
+            >
+              Encuentrista
+            </option>
+
+            <option
+              value="servidor"
+              {{#if isServidor}}selected{{/if}}
+            >
+              Servidor
+            </option>
+
+            <option
+              value="sacerdote"
+              {{#if isSacerdote}}selected{{/if}}
+            >
+              Sacerdote
+            </option>
+
+            <option
+              value="consagrado"
+              {{#if isConsagrado}}selected{{/if}}
+            >
+              Consagrado/a
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <div class="form-field">
+
+          <label for="diocese">
+            Diócesis
+            <span class="required">*</span>
+          </label>
+
+          <input
+            id="diocese"
+            type="text"
+            value="{{#if registration}}{{registration.pastoral.diocese}}{{else}}{{defaultDiocese}}{{/if}}"
+            required
+          >
+
+        </div>
+
+
+        <div class="form-field">
+
+          <label for="parish">
+            Parroquia
+            <span class="required">*</span>
+          </label>
+
+          <input
+            id="parish"
+            type="text"
+            value="{{#if registration}}{{registration.pastoral.parish}}{{else}}{{defaultParish}}{{/if}}"
+            required
+          >
+
+        </div>
+
+
+        <div class="form-field">
+
+          <label for="community">
+            Comunidad / grupo /
+            movimiento
+          </label>
+
+          <input
+            id="community"
+            type="text"
+            value="{{#if registration}}{{registration.pastoral.community}}{{else}}{{defaultCommunity}}{{/if}}"
+          >
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- CONTACTO EMERGENCIA -->
+
+    <section class="form-section">
+
+      <h2>
+        3. Contacto de emergencia
+      </h2>
+
+
+      <div class="form-grid">
+
+        <div class="form-field">
+
+          <label for="emergencyName">
+            Nombre completo
+            <span class="required">*</span>
+          </label>
+
+          <input
+            id="emergencyName"
+            type="text"
+            value="{{registration.emergencyContact.fullName}}"
+            required
+          >
+
+        </div>
+
+
+        <div class="form-field">
+
+          <label for="emergencyRelationship">
+            Vínculo
+            <span class="required">*</span>
+          </label>
+
+          <input
+            id="emergencyRelationship"
+            type="text"
+            value="{{registration.emergencyContact.relationship}}"
+            required
+          >
+
+        </div>
+
+
+        <div class="form-field">
+
+          <label for="emergencyPhone">
+            Teléfono
+            <span class="required">*</span>
+          </label>
+
+          <input
+            id="emergencyPhone"
+            type="tel"
+            value="{{registration.emergencyContact.phone}}"
+            required
+          >
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- SALUD -->
+
+    <section class="form-section">
+
+      <h2>
+        4. Salud y necesidades particulares
+      </h2>
+
+      <p class="form-section-description">
+        Complete únicamente la información
+        necesaria para acompañar adecuadamente
+        al participante durante el encuentro.
+      </p>
+
+
+      <div class="form-grid">
+
+
+        <div class="form-field">
+
+          <label for="conditions">
+            Condición de salud relevante
+          </label>
+
+          <input
+            id="conditions"
+            type="text"
+            placeholder="Ej.: asma"
+            value="{{registration.health.conditions}}"
+          >
+
+        </div>
+
+
+        <div class="form-field">
+
+          <label for="allergies">
+            Alergias
+          </label>
+
+          <input
+            id="allergies"
+            type="text"
+            value="{{registration.health.allergies}}"
+          >
+
+        </div>
+
+
+        <div class="form-field">
+
+          <label for="accessibilityNeeds">
+            Necesidades de accesibilidad
+          </label>
+
+          <input
+            id="accessibilityNeeds"
+            type="text"
+            placeholder="Ej.: movilidad reducida"
+            value="{{registration.health.accessibilityNeeds}}"
+          >
+
+        </div>
+
+
+        <div class="form-field">
+
+          <label for="specialDiet">
+            Dieta especial
+          </label>
+
+          <input
+            id="specialDiet"
+            type="text"
+            placeholder="Ej.: celíaco, vegetariano"
+            value="{{registration.health.specialDiet}}"
+          >
+
+        </div>
+
+
+        <div class="form-field">
+
+          <label for="medication">
+            Medicación
+          </label>
+
+          <input
+            id="medication"
+            type="text"
+            value="{{registration.health.medication}}"
+          >
+
+        </div>
+
+
+        <div class="form-field full-width">
+
+          <label for="observations">
+            Observaciones
+          </label>
+
+          <textarea
+            id="observations"
+          >{{registration.health.observations}}</textarea>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <div
+      id="form-message"
+      class="message"
+    ></div>
+
+
+    <div class="form-actions">
+
+      <a
+        href="/regional"
+        class="secondary-button"
+      >
+        Cancelar
+      </a>
+
+
+      <button
+        type="submit"
+        class="primary-button"
+      >
+        {{submitText}}
+      </button>
+
+    </div>
+
+  </form>
+
+</section>

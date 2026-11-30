@@ -1,0 +1,223 @@
+<section>
+
+  <div class="dashboard-header">
+
+    <div>
+
+      <p class="eyebrow">
+        Administración
+      </p>
+
+      <h1>
+        Responsables
+      </h1>
+
+      <p>
+        Usuarios autorizados para
+        cargar participantes.
+      </p>
+
+    </div>
+
+
+    <a
+      href="/regional/users/new"
+      class="primary-button"
+    >
+      + Nuevo responsable
+    </a>
+
+  </div>
+
+
+  <div
+    id="users-message"
+    class="message"
+  ></div>
+
+
+  {{#if hasUsers}}
+
+    <div class="users-grid">
+
+      {{#each responsables}}
+
+        <article class="user-card">
+
+
+          <div class="user-card-header">
+
+            <div>
+
+              <h2>
+                {{fullName}}
+              </h2>
+
+              <p>
+                {{email}}
+              </p>
+
+            </div>
+
+
+            {{#if active}}
+
+              <span
+                class="status status-confirmado"
+              >
+                Activo
+              </span>
+
+            {{else}}
+
+              <span
+                class="status status-cancelado"
+              >
+                Inactivo
+              </span>
+
+            {{/if}}
+
+          </div>
+
+
+          <div class="user-pastoral">
+
+            <p>
+              <strong>
+                Diócesis:
+              </strong>
+
+              {{diocese}}
+            </p>
+
+
+            <p>
+              <strong>
+                Parroquia:
+              </strong>
+
+              {{parish}}
+            </p>
+
+
+            <p>
+              <strong>
+                Grupo:
+              </strong>
+
+              {{community}}
+            </p>
+
+          </div>
+
+
+          <div class="responsible-stats">
+
+            <div>
+              <span>
+                Cargados
+              </span>
+
+              <strong>
+                {{total}}
+              </strong>
+            </div>
+
+
+            <div>
+              <span>
+                Confirmados
+              </span>
+
+              <strong>
+                {{confirmed}}
+              </strong>
+            </div>
+
+
+            <div>
+              <span>
+                Pendientes
+              </span>
+
+              <strong>
+                {{preRegistered}}
+              </strong>
+            </div>
+
+          </div>
+
+
+          <div class="user-card-actions">
+
+            <a
+              href="/regional/users/{{id}}/edit"
+              class="secondary-button"
+            >
+              Editar
+            </a>
+
+
+            <button
+              type="button"
+              class="secondary-button reset-password"
+              data-user-id="{{id}}"
+              data-user-name="{{fullName}}"
+            >
+              Cambiar contraseña
+            </button>
+
+
+            {{#if active}}
+
+              <button
+                type="button"
+                class="danger-button toggle-user"
+                data-user-id="{{id}}"
+                data-active="false"
+                data-user-name="{{fullName}}"
+              >
+                Desactivar
+              </button>
+
+            {{else}}
+
+              <button
+                type="button"
+                class="success-button toggle-user"
+                data-user-id="{{id}}"
+                data-active="true"
+                data-user-name="{{fullName}}"
+              >
+                Activar
+              </button>
+
+            {{/if}}
+
+          </div>
+
+        </article>
+
+      {{/each}}
+
+    </div>
+
+
+  {{else}}
+
+    <div class="empty-state">
+
+      <h2>
+        No hay responsables
+      </h2>
+
+      <p>
+        Cree el primer usuario autorizado.
+      </p>
+
+    </div>
+
+  {{/if}}
+
+</section>

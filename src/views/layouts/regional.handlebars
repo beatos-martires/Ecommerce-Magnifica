@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>
+    {{title}} | Encuentro Regional NOA
+  </title>
+
+  <link
+    rel="stylesheet"
+    href="/css/regional.css"
+  >
+</head>
+
+<body>
+
+  <header class="regional-header">
+    <div class="header-container">
+
+      <a
+        href="/regional"
+        class="regional-brand"
+      >
+        <span class="brand-title">
+          Encuentro Regional NOA
+        </span>
+
+        <span class="brand-subtitle">
+          Sistema de preinscripción
+        </span>
+      </a>
+
+
+      {{#if currentUser}}
+
+        <div class="user-area">
+
+          <a
+  href="/regional"
+  class="secondary-button"
+>
+  Inscripciones
+</a>
+
+          {{#if isAdmin}}
+
+  <a
+    href="/regional/users"
+    class="secondary-button"
+  >
+    Responsables
+  </a>
+
+{{/if}}
+
+          <div class="user-info">
+            <strong>
+              {{currentUser.fullName}}
+            </strong>
+
+            <span>
+              {{currentUser.role}}
+            </span>
+          </div>
+
+          <button
+            id="logout-button"
+            type="button"
+            class="secondary-button"
+          >
+            Cerrar sesión
+          </button>
+
+        </div>
+
+      {{/if}}
+
+    </div>
+  </header>
+
+
+  <main class="regional-main">
+
+    {{{body}}}
+
+  </main>
+
+
+  <footer class="regional-footer">
+
+    <p>
+      Encuentro Regional NOA
+    </p>
+
+  </footer>
+
+
+  {{#if currentUser}}
+
+    <script src="/js/regional-common.js"></script>
+
+  {{/if}}
+
+
+  {{#if script}}
+
+    <script src="{{script}}"></script>
+
+  {{/if}}
+
+</body>
+
+</html>

@@ -195,6 +195,17 @@ const registrationSchema = new mongoose.Schema(
   }
 );
 
+registrationSchema.index(
+  {
+    event: 1,
+    "personal.dni": 1,
+  },
+  {
+    unique: true,
+    name: "unique_dni_per_event",
+  }
+);
+
 export const RegistrationModel =
   mongoose.model(
     "Registration",

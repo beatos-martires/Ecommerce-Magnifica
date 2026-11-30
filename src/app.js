@@ -16,6 +16,12 @@ import MongoStore from "connect-mongo";
 import authRouter from "./routes/auth.router.js";
 import usersRouter from "./routes/users.router.js";
 
+import registrationsRouter
+  from "./routes/registrations.router.js";
+
+import regionalViewsRouter
+  from "./routes/regional.views.router.js";
+
 // Cargar las variables del archivo .env
 dotenv.config({
   override: true,
@@ -54,13 +60,9 @@ app.use(
     saveUninitialized: false,
 
     store: MongoStore.create({
-      mongoUrl:
-        process.env.MONGO_URI,
-
-      dbName: "ecommerce",
-
-      collectionName:
-        "sessions",
+      mongoUrl: process.env.MONGO_URI,
+      dbName: "regional_noa",
+      collectionName: "sessions",
     }),
 
     cookie: {
@@ -77,6 +79,42 @@ app.use(
         8,
     },
   })
+);
+
+/**
+ * Variables disponibles
+ * automáticamente en Handlebars.
+ */
+app.use(
+  (
+    req,
+    res,
+    next
+  ) => {
+
+    res.locals.currentUser =
+      req.session?.user ??
+      null;
+
+
+    res.locals.isAdmin =
+      req.session?.user
+        ?.role ===
+      "admin";
+
+
+    next();
+  }
+);
+
+app.use(
+  "/api/registrations",
+  registrationsRouter
+);
+
+app.use(
+  "/regional",
+  regionalViewsRouter
 );
 
 // Configuración de Handlebars

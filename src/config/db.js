@@ -17,7 +17,7 @@ export const connectDB = async () => {
     console.log("Contiene signos < >:", /[<>]/.test(uri));
 
     await mongoose.connect(uri, {
-      dbName: "ecommerce",
+      dbName: "regional_noa",
     });
 
     console.log("MongoDB Atlas conectado correctamente");
