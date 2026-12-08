@@ -22,9 +22,33 @@ const userSchema = new mongoose.Schema(
     },
 
     role: {
-      type: String,
-      enum: ["admin", "responsable"],
-      default: "responsable",
+    type: String,
+
+    enum: [
+    "admin",
+    "delegado",
+    "responsable_area",
+    "logistica",
+    ],
+
+    default: "delegado",
+    },
+
+    area: {
+    type: String,
+
+    enum: [
+    "animacion",
+    "comunicacion",
+    "espiritualidad",
+    "formacion",
+    "tesoreria",
+    "secretaria",
+    "equipo_erj",
+    null,
+    ],
+
+    default: null,
     },
 
     diocese: {

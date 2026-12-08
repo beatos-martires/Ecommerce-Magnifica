@@ -126,27 +126,46 @@ app.use(
  * Variables disponibles
  * automáticamente en Handlebars.
  */
-app.use(
-  (
-    req,
-    res,
-    next
-  ) => {
 
-    res.locals.currentUser =
-      req.session?.user ??
-      null;
+/* =========================================================
+   DATOS DEL USUARIO DISPONIBLES EN LAS VISTAS
+   ========================================================= */
 
+app.use((req, res, next) => {
 
-    res.locals.isAdmin =
-      req.session?.user
-        ?.role ===
-      "admin";
+  const user =
+    req.session.user || null;
 
 
-    next();
-  }
-);
+  res.locals.currentUser =
+    user;
+
+
+  res.locals.isAdmin =
+    user?.role === "admin";
+
+
+  res.locals.isDelegado =
+    user?.role === "delegado";
+
+
+  res.locals.isResponsableArea =
+    user?.role ===
+    "responsable_area";
+
+
+  res.locals.isLogistica =
+    user?.role ===
+    "logistica";
+
+
+  res.locals.currentArea =
+    user?.area || null;
+
+
+  next();
+
+});
 
 app.use(
   "/api/registrations",

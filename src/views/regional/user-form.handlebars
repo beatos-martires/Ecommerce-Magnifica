@@ -5,7 +5,7 @@
     <div>
 
       <p class="eyebrow">
-        Administración
+        Administración de accesos
       </p>
 
       <h1>
@@ -33,18 +33,28 @@
     id="user-form"
     data-mode="{{mode}}"
     data-user-id="{{userId}}"
+    data-current-role="{{user.role}}"
+    data-current-area="{{user.area}}"
   >
 
+
+    <!-- DATOS DEL USUARIO -->
 
     <section class="form-section">
 
       <h2>
-        Datos del responsable
+        Datos de acceso
       </h2>
+
+      <p class="form-section-description">
+        Complete los datos de la persona que tendrá acceso al sistema.
+      </p>
 
 
       <div class="form-grid">
 
+
+        <!-- NOMBRE -->
 
         <div class="form-field full-width">
 
@@ -57,11 +67,14 @@
             id="fullName"
             type="text"
             value="{{user.fullName}}"
+            placeholder="Ej.: María González"
             required
           >
 
         </div>
 
+
+        <!-- EMAIL -->
 
         <div class="form-field full-width">
 
@@ -74,11 +87,18 @@
             id="email"
             type="email"
             value="{{user.email}}"
+            placeholder="ejemplo@correo.com"
             required
           >
 
+          <small>
+            Este correo se utilizará para iniciar sesión.
+          </small>
+
         </div>
 
+
+        <!-- CONTRASEÑA SOLO AL CREAR -->
 
         {{#unless userId}}
 
@@ -97,14 +117,135 @@
             >
 
             <small>
-              Debe contener al menos
-              8 caracteres.
+              Debe contener al menos 8 caracteres.
+              Luego el administrador podrá modificarla.
             </small>
 
           </div>
 
         {{/unless}}
 
+
+        <!-- TIPO DE ACCESO -->
+
+        <div class="form-field full-width">
+
+          <label for="role">
+            Tipo de acceso
+            <span class="required">*</span>
+          </label>
+
+          <select
+            id="role"
+            required
+          >
+
+            <option value="">
+              Seleccionar tipo de acceso
+            </option>
+
+            <option value="delegado">
+              Delegado
+            </option>
+
+            <option value="responsable_area">
+              Responsable de Área
+            </option>
+
+            <option value="logistica">
+              Logística
+            </option>
+
+          </select>
+
+
+          <small id="role-description">
+            Seleccione qué función tendrá este usuario dentro del sistema.
+          </small>
+
+        </div>
+
+
+        <!-- ÁREA
+             SOLO APARECE PARA RESPONSABLE DE ÁREA -->
+
+        <div
+          id="area-user-field"
+          class="form-field full-width hidden"
+        >
+
+          <label for="userArea">
+            Área
+            <span class="required">*</span>
+          </label>
+
+          <select id="userArea">
+
+            <option value="">
+              Seleccionar área
+            </option>
+
+            <option value="animacion">
+              Animación
+            </option>
+
+            <option value="comunicacion">
+              Comunicación
+            </option>
+
+            <option value="espiritualidad">
+              Espiritualidad
+            </option>
+
+            <option value="formacion">
+              Formación
+            </option>
+
+            <option value="tesoreria">
+              Tesorería
+            </option>
+
+            <option value="secretaria">
+              Secretaría
+            </option>
+
+            <option value="equipo_erj">
+              Equipo ERJ
+            </option>
+
+          </select>
+
+
+          <small>
+            Este dato identifica el área que tendrá a cargo.
+          </small>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+
+    <!-- DATOS PASTORALES -->
+
+    <section class="form-section">
+
+      <h2>
+        Datos pastorales
+      </h2>
+
+      <p class="form-section-description">
+        Estos datos permiten identificar la procedencia del usuario
+        y facilitan la carga posterior de participantes.
+      </p>
+
+
+      <div class="form-grid">
+
+
+        <!-- DIÓCESIS -->
 
         <div class="form-field">
 
@@ -116,10 +257,13 @@
             id="diocese"
             type="text"
             value="{{user.diocese}}"
+            placeholder="Ej.: La Rioja"
           >
 
         </div>
 
+
+        <!-- PARROQUIA -->
 
         <div class="form-field">
 
@@ -131,22 +275,25 @@
             id="parish"
             type="text"
             value="{{user.parish}}"
+            placeholder="Ej.: Sagrado Corazón de Jesús"
           >
 
         </div>
 
 
+        <!-- COMUNIDAD -->
+
         <div class="form-field full-width">
 
           <label for="community">
-            Comunidad / grupo /
-            movimiento
+            Comunidad / grupo / movimiento
           </label>
 
           <input
             id="community"
             type="text"
             value="{{user.community}}"
+            placeholder="Ej.: Pastoral Juvenil"
           >
 
         </div>
@@ -156,11 +303,86 @@
     </section>
 
 
+
+    <!-- EXPLICACIÓN SEGÚN ROL -->
+
+    <section
+      id="role-information"
+      class="form-section"
+    >
+
+      <h2>
+        Función dentro del sistema
+      </h2>
+
+
+      <div
+        id="delegado-information"
+        class="role-information-box hidden"
+      >
+
+        <strong>
+          Delegado
+        </strong>
+
+        <p>
+          Podrá cargar a los jóvenes que participarán del Encuentro
+          Regional como encuentristas y consultar las inscripciones
+          realizadas desde su cuenta.
+        </p>
+
+      </div>
+
+
+      <div
+        id="area-information"
+        class="role-information-box hidden"
+      >
+
+        <strong>
+          Responsable de Área
+        </strong>
+
+        <p>
+          Podrá cargar a las personas que integran el área que tiene
+          asignada. Cada inscripción quedará identificada como integrante
+          de un equipo de área.
+        </p>
+
+      </div>
+
+
+      <div
+        id="logistica-information"
+        class="role-information-box hidden"
+      >
+
+        <strong>
+          Logística
+        </strong>
+
+        <p>
+          Podrá registrar a los servidores del encuentro. En cada carga
+          se indicará la diócesis de procedencia y la tarea del servidor:
+          Logística, General o Cocina.
+        </p>
+
+      </div>
+
+    </section>
+
+
+
+    <!-- MENSAJES -->
+
     <div
       id="user-form-message"
       class="message"
     ></div>
 
+
+
+    <!-- BOTONES -->
 
     <div class="form-actions">
 
@@ -180,6 +402,7 @@
       </button>
 
     </div>
+
 
   </form>
 

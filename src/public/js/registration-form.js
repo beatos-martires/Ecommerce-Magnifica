@@ -1,168 +1,293 @@
+/* =========================================================
+   FORMULARIO DE INSCRIPCIÓN - ERJ NOA 2027
+
+   Tipos de carga:
+   - Encuentrista
+   - Integrante de Área
+   - Servidor
+   ========================================================= */
+
+
 document.addEventListener(
   "DOMContentLoaded",
   () => {
+
+    /* =====================================================
+       01. FORMULARIO
+       ===================================================== */
 
     const form =
       document.getElementById(
         "registration-form"
       );
 
-    const message =
+
+    if (!form) {
+      return;
+    }
+
+
+    const messageBox =
+      document.getElementById(
+        "registration-form-message"
+      ) ||
       document.getElementById(
         "form-message"
       );
+
+
+    const submitButton =
+      form.querySelector(
+        'button[type="submit"]'
+      );
+
+
+    /* =====================================================
+       02. CAMPOS ESPECIALES NUEVOS
+       ===================================================== */
+
+    const registrationArea =
+      document.getElementById(
+        "registrationArea"
+      );
+
+
+    const serverTask =
+      document.getElementById(
+        "serverTask"
+      );
+
+
+    /* =====================================================
+       03. MODO CREAR / EDITAR
+       ===================================================== */
+
+    const mode =
+      form.dataset.mode ||
+      "create";
+
+
+    const registrationId =
+      form.dataset.registrationId ||
+      form.dataset.id ||
+      "";
+
+
+    /* =====================================================
+       04. FUNCIONES AUXILIARES
+       ===================================================== */
+
+    const getValue = (
+      id
+    ) => {
+
+      const element =
+        document.getElementById(
+          id
+        );
+
+
+      return element
+        ?.value
+        ?.trim() || "";
+
+    };
+
+
+    const showMessage = (
+      message,
+      type = "error"
+    ) => {
+
+      if (!messageBox) {
+        return;
+      }
+
+
+      messageBox.textContent =
+        message;
+
+
+      messageBox.classList.remove(
+        "error-message",
+        "success-message"
+      );
+
+
+      if (
+        type ===
+        "success"
+      ) {
+
+        messageBox.classList.add(
+          "success-message"
+        );
+
+      } else {
+
+        messageBox.classList.add(
+          "error-message"
+        );
+
+      }
+
+    };
+
+
+    const clearMessage =
+      () => {
+
+        if (!messageBox) {
+          return;
+        }
+
+
+        messageBox.textContent =
+          "";
+
+
+        messageBox.classList.remove(
+          "error-message",
+          "success-message"
+        );
+
+      };
+
+
+    /* =====================================================
+       05. DETERMINAR TIPO DE INSCRIPCIÓN
+       ===================================================== */
+
+    const getRegistrationType =
+      () => {
+
+        /*
+         * Si existe el campo Área,
+         * estamos cargando desde
+         * Responsable de Área.
+         */
+
+        if (
+          registrationArea
+        ) {
+
+          return "area";
+
+        }
+
+
+        /*
+         * Si existe la tarea del servidor,
+         * estamos cargando desde Logística.
+         */
+
+        if (
+          serverTask
+        ) {
+
+          return "servidor";
+
+        }
+
+
+        /*
+         * Delegado y Administrador
+         * cargan encuentristas.
+         */
+
+        return "encuentrista";
+
+      };
+
+
+    /* =====================================================
+       06. ADULTO RESPONSABLE PARA MENORES
+       ===================================================== */
 
     const birthDateInput =
       document.getElementById(
         "birthDate"
       );
 
-    const ageText =
-      document.getElementById(
-        "age-text"
-      );
 
     const guardianSection =
       document.getElementById(
         "guardian-section"
+      ) ||
+      document.querySelector(
+        ".guardian-section"
       );
 
 
-    const guardianFields = [
-      document.getElementById(
-        "guardianName"
-      ),
+    const calculateAge =
+      (
+        birthDate
+      ) => {
 
-      document.getElementById(
-        "guardianRelationship"
-      ),
-
-      document.getElementById(
-        "guardianPhone"
-      ),
-    ];
-
-
-    const calculateAge = (
-      birthDate
-    ) => {
-
-      const birth =
-        new Date(
-          `${birthDate}T00:00:00`
-        );
-
-      const today =
-        new Date();
-
-
-      let age =
-        today.getFullYear() -
-        birth.getFullYear();
-
-
-      const monthDifference =
-        today.getMonth() -
-        birth.getMonth();
-
-
-      if (
-        monthDifference < 0 ||
-        (
-          monthDifference === 0 &&
-          today.getDate() <
-          birth.getDate()
-        )
-      ) {
-        age--;
-      }
-
-
-      return age;
-    };
-
-
-    const updateAge = () => {
-
-      const value =
-        birthDateInput.value;
-
-
-      if (!value) {
-
-        ageText.textContent =
-          "";
-
-        guardianSection
-          .classList
-          .add("hidden");
-
-        guardianFields
-          .forEach(
-            (field) => {
-              field.required =
-                false;
-            }
+        const birth =
+          new Date(
+            birthDate
           );
 
-        return;
-      }
+
+        const today =
+          new Date();
 
 
-      const age =
-        calculateAge(value);
+        let age =
+          today.getFullYear() -
+          birth.getFullYear();
 
 
-      ageText.textContent =
-        `Edad actual: ${age} años`;
+        const monthDifference =
+          today.getMonth() -
+          birth.getMonth();
 
 
-      const isMinor =
-        age < 18;
+        if (
+          monthDifference < 0 ||
+          (
+            monthDifference === 0 &&
+            today.getDate() <
+            birth.getDate()
+          )
+        ) {
+
+          age--;
+
+        }
 
 
-      guardianSection
-        .classList
-        .toggle(
-          "hidden",
-          !isMinor
-        );
+        return age;
+
+      };
 
 
-      guardianFields
-        .forEach(
-          (field) => {
+    const updateGuardianSection =
+      () => {
 
-            field.required =
-              isMinor;
+        if (
+          !birthDateInput ||
+          !guardianSection
+        ) {
 
-          }
-        );
-    };
+          return;
 
-
-    birthDateInput
-      .addEventListener(
-        "change",
-        updateAge
-      );
+        }
 
 
-    updateAge();
+        if (
+          !birthDateInput.value
+        ) {
 
+          guardianSection
+            .classList.add(
+              "hidden"
+            );
 
-    form.addEventListener(
-      "submit",
-      async (event) => {
+          return;
 
-        event.preventDefault();
-
-
-        message.textContent =
-          "Guardando...";
-
-        message.className =
-          "message";
+        }
 
 
         const age =
@@ -171,231 +296,530 @@ document.addEventListener(
           );
 
 
-        const payload = {
+        if (
+          age < 18
+        ) {
 
-          personal: {
+          guardianSection
+            .classList.remove(
+              "hidden"
+            );
 
-            fullName:
-              document
-                .getElementById(
-                  "fullName"
-                )
-                .value
-                .trim(),
+        } else {
 
-            birthDate:
-              birthDateInput.value,
+          guardianSection
+            .classList.add(
+              "hidden"
+            );
 
-            dni:
-              document
-                .getElementById(
-                  "dni"
-                )
-                .value
-                .trim(),
+        }
 
-            phone:
-              document
-                .getElementById(
-                  "phone"
-                )
-                .value
-                .trim(),
-
-            email:
-              document
-                .getElementById(
-                  "email"
-                )
-                .value
-                .trim(),
-
-            city:
-              document
-                .getElementById(
-                  "city"
-                )
-                .value
-                .trim(),
-
-            province:
-              document
-                .getElementById(
-                  "province"
-                )
-                .value
-                .trim(),
-          },
+      };
 
 
-          pastoral: {
-
-            participationType:
-              document
-                .getElementById(
-                  "participationType"
-                )
-                .value,
-
-            diocese:
-              document
-                .getElementById(
-                  "diocese"
-                )
-                .value
-                .trim(),
-
-            parish:
-              document
-                .getElementById(
-                  "parish"
-                )
-                .value
-                .trim(),
-
-            community:
-              document
-                .getElementById(
-                  "community"
-                )
-                .value
-                .trim(),
-          },
+    birthDateInput
+      ?.addEventListener(
+        "change",
+        updateGuardianSection
+      );
 
 
-          emergencyContact: {
-
-            fullName:
-              document
-                .getElementById(
-                  "emergencyName"
-                )
-                .value
-                .trim(),
-
-            relationship:
-              document
-                .getElementById(
-                  "emergencyRelationship"
-                )
-                .value
-                .trim(),
-
-            phone:
-              document
-                .getElementById(
-                  "emergencyPhone"
-                )
-                .value
-                .trim(),
-          },
+    updateGuardianSection();
 
 
-          health: {
+    /* =====================================================
+       07. ENVÍO DEL FORMULARIO
+       ===================================================== */
 
-            conditions:
-              document
-                .getElementById(
-                  "conditions"
-                )
-                .value
-                .trim(),
+    form.addEventListener(
+      "submit",
+      async (
+        event
+      ) => {
 
-            allergies:
-              document
-                .getElementById(
-                  "allergies"
-                )
-                .value
-                .trim(),
+        event.preventDefault();
 
-            accessibilityNeeds:
-              document
-                .getElementById(
-                  "accessibilityNeeds"
-                )
-                .value
-                .trim(),
+        clearMessage();
 
-            specialDiet:
-              document
-                .getElementById(
-                  "specialDiet"
-                )
-                .value
-                .trim(),
 
-            medication:
-              document
-                .getElementById(
-                  "medication"
-                )
-                .value
-                .trim(),
+        const registrationType =
+          getRegistrationType();
 
-            observations:
-              document
-                .getElementById(
-                  "observations"
-                )
-                .value
-                .trim(),
-          },
+
+        /* =================================================
+           08. DATOS PERSONALES
+           ================================================= */
+
+        const personal = {
+
+          fullName:
+            getValue(
+              "fullName"
+            ),
+
+          birthDate:
+            getValue(
+              "birthDate"
+            ),
+
+          dni:
+            getValue(
+              "dni"
+            ),
+
+          phone:
+            getValue(
+              "phone"
+            ),
+
+          email:
+            getValue(
+              "email"
+            ),
+
+          city:
+            getValue(
+              "city"
+            ),
+
+          province:
+            getValue(
+              "province"
+            ),
+
         };
 
 
-        if (age < 18) {
+        /* =================================================
+           09. DATOS PASTORALES
+           ================================================= */
 
-          payload.guardian = {
+        const pastoral = {
 
-            fullName:
-              document
-                .getElementById(
-                  "guardianName"
-                )
-                .value
-                .trim(),
+          participationType:
+            getValue(
+              "participationType"
+            ),
 
-            relationship:
-              document
-                .getElementById(
-                  "guardianRelationship"
-                )
-                .value
-                .trim(),
+          diocese:
+            getValue(
+              "diocese"
+            ),
 
-            phone:
-              document
-                .getElementById(
-                  "guardianPhone"
-                )
-                .value
-                .trim(),
+          parish:
+            getValue(
+              "parish"
+            ),
+
+          community:
+            getValue(
+              "community"
+            ),
+
+        };
+
+
+        /*
+         * Si es servidor,
+         * dejamos explícitamente
+         * la participación como servidor.
+         */
+
+        if (
+          registrationType ===
+          "servidor"
+        ) {
+
+          pastoral.participationType =
+            "servidor";
+
+        }
+
+
+        /* =================================================
+           10. CONTACTO DE EMERGENCIA
+           ================================================= */
+
+        const emergencyContact = {
+
+          fullName:
+            getValue(
+              "emergencyFullName"
+            ),
+
+          relationship:
+            getValue(
+              "emergencyRelationship"
+            ),
+
+          phone:
+            getValue(
+              "emergencyPhone"
+            ),
+
+        };
+
+
+        /* =================================================
+           11. DATOS DE SALUD
+           ================================================= */
+
+        const health = {
+
+          conditions:
+            getValue(
+              "healthConditions"
+            ),
+
+          allergies:
+            getValue(
+              "allergies"
+            ),
+
+          accessibilityNeeds:
+            getValue(
+              "accessibilityNeeds"
+            ),
+
+          specialDiet:
+            getValue(
+              "specialDiet"
+            ),
+
+          medication:
+            getValue(
+              "medication"
+            ),
+
+          observations:
+            getValue(
+              "observations"
+            ),
+
+        };
+
+
+        /* =================================================
+           12. ADULTO RESPONSABLE
+           ================================================= */
+
+        const guardian = {
+
+          fullName:
+            getValue(
+              "guardianFullName"
+            ),
+
+          relationship:
+            getValue(
+              "guardianRelationship"
+            ),
+
+          phone:
+            getValue(
+              "guardianPhone"
+            ),
+
+        };
+
+
+        /* =================================================
+           13. DATOS DEL ÁREA
+           ================================================= */
+
+        let areaData = {};
+
+
+        if (
+          registrationType ===
+          "area"
+        ) {
+
+          areaData = {
+
+            area:
+              registrationArea
+                ?.value ||
+              "",
+
           };
 
         }
 
 
-        const mode =
-          form.dataset.mode;
+        /* =================================================
+           14. DATOS DEL SERVIDOR
+           ================================================= */
+
+        let serverData = {};
 
 
-        const registrationId =
-          form.dataset
-            .registrationId;
+        if (
+          registrationType ===
+          "servidor"
+        ) {
+
+          serverData = {
+
+            task:
+              serverTask
+                ?.value ||
+              "",
+
+          };
+
+        }
 
 
-        const url =
+        /* =================================================
+           15. VALIDACIONES BÁSICAS
+           ================================================= */
+
+        if (
+          !personal.fullName
+        ) {
+
+          showMessage(
+            "Debe ingresar el nombre completo."
+          );
+
+          return;
+
+        }
+
+
+        if (
+          !personal.birthDate
+        ) {
+
+          showMessage(
+            "Debe ingresar la fecha de nacimiento."
+          );
+
+          return;
+
+        }
+
+
+        if (
+          !personal.dni
+        ) {
+
+          showMessage(
+            "Debe ingresar el DNI."
+          );
+
+          return;
+
+        }
+
+
+        if (
+          !personal.phone
+        ) {
+
+          showMessage(
+            "Debe ingresar el teléfono."
+          );
+
+          return;
+
+        }
+
+
+        if (
+          !pastoral.diocese
+        ) {
+
+          showMessage(
+            "Debe indicar la diócesis."
+          );
+
+          return;
+
+        }
+
+
+        /* =================================================
+           16. VALIDAR ÁREA
+           ================================================= */
+
+        if (
+          registrationType ===
+            "area" &&
+          !areaData.area
+        ) {
+
+          showMessage(
+            "No se pudo identificar el área asignada a este acceso."
+          );
+
+          return;
+
+        }
+
+
+        /* =================================================
+           17. VALIDAR SERVIDOR
+           ================================================= */
+
+        if (
+          registrationType ===
+            "servidor" &&
+          !serverData.task
+        ) {
+
+          showMessage(
+            "Debe seleccionar la tarea del servidor."
+          );
+
+          serverTask
+            ?.focus();
+
+          return;
+
+        }
+
+
+        /* =================================================
+           18. VALIDAR CONTACTO DE EMERGENCIA
+           ================================================= */
+
+        if (
+          !emergencyContact.fullName ||
+          !emergencyContact.relationship ||
+          !emergencyContact.phone
+        ) {
+
+          showMessage(
+            "Debe completar el contacto de emergencia."
+          );
+
+          return;
+
+        }
+
+
+        /* =================================================
+           19. VALIDAR MENOR DE EDAD
+           ================================================= */
+
+        const age =
+          calculateAge(
+            personal.birthDate
+          );
+
+
+        if (
+          age < 18 &&
+          (
+            !guardian.fullName ||
+            !guardian.relationship ||
+            !guardian.phone
+          )
+        ) {
+
+          showMessage(
+            "Debe completar los datos del adulto responsable."
+          );
+
+          return;
+
+        }
+
+
+        /* =================================================
+           20. ARMAR PAYLOAD
+           ================================================= */
+
+        const payload = {
+
+          personal,
+
+          pastoral,
+
+          emergencyContact,
+
+          health,
+
+          guardian,
+
+          registrationType,
+
+          areaData,
+
+          serverData,
+
+        };
+
+
+        /* =================================================
+           21. DEFINIR RUTA
+           ================================================= */
+
+        let url =
+          "/api/registrations";
+
+
+        let method =
+          "POST";
+
+
+        if (
           mode === "edit"
-            ? `/api/registrations/${registrationId}`
-            : "/api/registrations";
+        ) {
+
+          if (
+            !registrationId
+          ) {
+
+            showMessage(
+              "No se pudo identificar la inscripción."
+            );
+
+            return;
+
+          }
 
 
-        const method =
-          mode === "edit"
-            ? "PUT"
-            : "POST";
+          url =
+            `/api/registrations/${registrationId}`;
 
+
+          method =
+            "PUT";
+
+        }
+
+
+        /* =================================================
+           22. BLOQUEAR BOTÓN
+           ================================================= */
+
+        const originalButtonText =
+          submitButton
+            ?.textContent;
+
+
+        if (
+          submitButton
+        ) {
+
+          submitButton.disabled =
+            true;
+
+
+          submitButton.textContent =
+            mode === "edit"
+              ? "Guardando..."
+              : "Registrando...";
+
+        }
+
+
+        /* =================================================
+           23. ENVIAR AL BACKEND
+           ================================================= */
 
         try {
 
@@ -403,43 +827,59 @@ document.addEventListener(
             await fetch(
               url,
               {
+
                 method,
 
                 headers: {
+
                   "Content-Type":
                     "application/json",
+
                 },
 
                 body:
                   JSON.stringify(
                     payload
                   ),
+
               }
             );
 
 
-          const data =
+          const result =
             await response.json();
 
 
-          if (!response.ok) {
+          if (
+            !response.ok
+          ) {
 
             throw new Error(
-              data.message ||
-              "No se pudo guardar la inscripción"
+
+              result.message ||
+              "No se pudo guardar la inscripción."
+
             );
 
           }
 
 
-          message.textContent =
-            data.message;
+          /* ===============================================
+             24. ÉXITO
+             =============================================== */
 
-          message.className =
-            "message success-message";
+          showMessage(
+
+            mode === "edit"
+              ? "Inscripción actualizada correctamente."
+              : "Preinscripción realizada correctamente.",
+
+            "success"
+
+          );
 
 
-          window.setTimeout(
+          setTimeout(
             () => {
 
               window.location.href =
@@ -449,13 +889,43 @@ document.addEventListener(
             700
           );
 
-        } catch (error) {
 
-          message.textContent =
-            error.message;
+        } catch (
+          error
+        ) {
 
-          message.className =
-            "message error-message";
+          console.error(
+            "Error de inscripción:",
+            error
+          );
+
+
+          showMessage(
+
+            error.message ||
+            "Ocurrió un error al guardar la inscripción."
+
+          );
+
+        } finally {
+
+
+          /* ===============================================
+             25. REACTIVAR BOTÓN
+             =============================================== */
+
+          if (
+            submitButton
+          ) {
+
+            submitButton.disabled =
+              false;
+
+
+            submitButton.textContent =
+              originalButtonText;
+
+          }
 
         }
 

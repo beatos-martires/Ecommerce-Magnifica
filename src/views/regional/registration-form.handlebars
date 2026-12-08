@@ -35,6 +35,84 @@
     data-registration-id="{{registrationId}}"
   >
 
+    <!-- ======================================================
+     TIPO DE CARGA SEGÚN EL USUARIO
+     ====================================================== -->
+
+<section class="registration-role-banner">
+
+  {{#if isDelegado}}
+
+    <span class="registration-type-label">
+      Encuentrista
+    </span>
+
+    <h2>
+      Carga de encuentrista
+    </h2>
+
+    <p>
+      Esta inscripción quedará registrada como
+      participante del Encuentro Regional.
+    </p>
+
+  {{/if}}
+
+
+  {{#if isResponsableArea}}
+
+    <span class="registration-type-label">
+      Equipo de Área
+    </span>
+
+    <h2>
+      Carga de integrante de área
+    </h2>
+
+    <p>
+      Esta persona quedará registrada como integrante
+      del área asignada a tu acceso.
+    </p>
+
+  {{/if}}
+
+
+  {{#if isLogistica}}
+
+    <span class="registration-type-label">
+      Servidor
+    </span>
+
+    <h2>
+      Carga de servidor
+    </h2>
+
+    <p>
+      Esta persona quedará registrada como servidor
+      del Encuentro Regional.
+    </p>
+
+  {{/if}}
+
+
+  {{#if isAdmin}}
+
+    <span class="registration-type-label">
+      Administración Regional
+    </span>
+
+    <h2>
+      Carga de participante
+    </h2>
+
+    <p>
+      La inscripción realizada desde Administración
+      se registrará como encuentrista.
+    </p>
+
+  {{/if}}
+
+</section>
 
     <!-- DATOS PERSONALES -->
 
@@ -169,6 +247,7 @@
 
     </section>
 
+    
 
     <!-- ADULTO RESPONSABLE -->
 
@@ -352,6 +431,103 @@
       </div>
 
     </section>
+
+    {{#if isResponsableArea}}
+
+  <section class="form-section area-registration-section">
+
+    <h2>
+      Área del encuentro
+    </h2>
+
+    <p class="form-section-description">
+      El integrante quedará asociado automáticamente
+      al área correspondiente a este acceso.
+    </p>
+
+
+    <div class="form-grid">
+
+      <div class="form-field full-width">
+
+        <label>
+          Área asignada
+        </label>
+
+        <input
+          type="text"
+          id="areaDisplay"
+          value="{{currentArea}}"
+          readonly
+        >
+
+        <input
+          type="hidden"
+          id="registrationArea"
+          value="{{currentArea}}"
+        >
+
+      </div>
+
+    </div>
+
+  </section>
+
+{{/if}}
+
+{{#if isLogistica}}
+
+  <section class="form-section server-registration-section">
+
+    <h2>
+      Datos del servidor
+    </h2>
+
+    <p class="form-section-description">
+      Indicá la tarea principal que realizará
+      esta persona durante el encuentro.
+    </p>
+
+
+    <div class="form-grid">
+
+      <div class="form-field full-width">
+
+        <label for="serverTask">
+          Tarea del servidor
+          <span class="required">*</span>
+        </label>
+
+        <select
+          id="serverTask"
+          required
+        >
+
+          <option value="">
+            Seleccionar tarea
+          </option>
+
+          <option value="logistica">
+            Logística
+          </option>
+
+          <option value="general">
+            General
+          </option>
+
+          <option value="cocina">
+            Cocina
+          </option>
+
+        </select>
+
+      </div>
+
+    </div>
+
+  </section>
+
+{{/if}}
 
 
     <!-- CONTACTO EMERGENCIA -->

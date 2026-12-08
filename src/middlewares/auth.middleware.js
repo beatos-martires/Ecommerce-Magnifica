@@ -68,6 +68,9 @@ export const requireAuth =
       req.session.user.role =
         user.role;
 
+      req.session.user.area =
+        user.area || null;
+
 
       next();
 
@@ -161,6 +164,9 @@ export const requireAuthView =
 
       req.session.user.role =
         user.role;
+
+      req.session.user.area =
+        user.area || null;
 
 
       next();

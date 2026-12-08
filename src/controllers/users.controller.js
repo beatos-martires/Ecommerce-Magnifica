@@ -17,126 +17,291 @@ export const updateUser = async (
   res,
   next
 ) => {
+
   try {
 
-    const { id } =
-      req.params;
+    /* =====================================================
+       1. OBTENER ID DEL USUARIO
+       ===================================================== */
+
+    const {
+      id
+    } = req.params;
 
 
-    if (
-      !mongoose
-        .isValidObjectId(id)
-    ) {
-      return res
-        .status(400)
-        .json({
-          status: "error",
-
-          message:
-            "El ID del usuario no es válido",
-        });
-    }
-
-
-    const user =
-      await userMongoDAO
-        .findById(id);
-
-
-    if (
-      !user ||
-      user.role !==
-      "responsable"
-    ) {
-      return res
-        .status(404)
-        .json({
-          status: "error",
-
-          message:
-            "Responsable no encontrado",
-        });
-    }
-
+    /* =====================================================
+       2. RECIBIR DATOS DEL FORMULARIO
+       ===================================================== */
 
     const {
       fullName,
       email,
+      role,
+      area,
       diocese,
       parish,
       community,
     } = req.body;
 
 
+    /* =====================================================
+       3. VALIDAR CAMPOS OBLIGATORIOS
+       ===================================================== */
+
     if (
       !fullName ||
-      !email
+      !email ||
+      !role
     ) {
+
       return res
         .status(400)
         .json({
+
           status: "error",
 
           message:
-            "Nombre y correo son obligatorios",
+            "Nombre, correo electrónico y tipo de acceso son obligatorios.",
+
         });
+
     }
 
 
-    const updated =
+    /* =====================================================
+       4. ROLES PERMITIDOS
+       ===================================================== */
+
+    const allowedRoles = [
+
+      "delegado",
+
+      "responsable_area",
+
+      "logistica",
+
+    ];
+
+
+    if (
+      !allowedRoles.includes(
+        role
+      )
+    ) {
+
+      return res
+        .status(400)
+        .json({
+
+          status: "error",
+
+          message:
+            "El tipo de acceso seleccionado no es válido.",
+
+        });
+
+    }
+
+
+    /* =====================================================
+       5. ÁREAS PERMITIDAS
+       ===================================================== */
+
+    const allowedAreas = [
+
+      "animacion",
+
+      "comunicacion",
+
+      "espiritualidad",
+
+      "formacion",
+
+      "tesoreria",
+
+      "secretaria",
+
+      "equipo_erj",
+
+    ];
+
+
+    /* =====================================================
+       6. VALIDAR RESPONSABLE DE ÁREA
+       ===================================================== */
+
+    if (
+      role === "responsable_area" &&
+      !allowedAreas.includes(
+        area
+      )
+    ) {
+
+      return res
+        .status(400)
+        .json({
+
+          status: "error",
+
+          message:
+            "Debe seleccionar el área que tendrá a cargo.",
+
+        });
+
+    }
+
+
+    /* =====================================================
+       7. NORMALIZAR EMAIL
+       ===================================================== */
+
+    const normalizedEmail =
+      email
+        .trim()
+        .toLowerCase();
+
+
+    /* =====================================================
+       8. COMPROBAR QUE EL USUARIO EXISTE
+       ===================================================== */
+
+    const currentUser =
+      await userMongoDAO
+        .findById(
+          id
+        );
+
+
+    if (
+      !currentUser
+    ) {
+
+      return res
+        .status(404)
+        .json({
+
+          status: "error",
+
+          message:
+            "El acceso que intenta editar no existe.",
+
+        });
+
+    }
+
+
+    /* =====================================================
+       9. COMPROBAR EMAIL DUPLICADO
+       ===================================================== */
+
+    const existingUser =
+      await userMongoDAO
+        .findByEmail(
+          normalizedEmail
+        );
+
+
+    if (
+      existingUser &&
+      String(
+        existingUser._id
+      ) !== String(
+        id
+      )
+    ) {
+
+      return res
+        .status(409)
+        .json({
+
+          status: "error",
+
+          message:
+            "Ya existe otro acceso con ese correo electrónico.",
+
+        });
+
+    }
+
+
+    /* =====================================================
+       10. PREPARAR DATOS ACTUALIZADOS
+       ===================================================== */
+
+    const updateData = {
+
+      fullName:
+        fullName.trim(),
+
+      email:
+        normalizedEmail,
+
+      role,
+
+      /*
+       * El campo área solamente
+       * corresponde al Responsable de Área.
+       */
+
+      area:
+        role === "responsable_area"
+          ? area
+          : null,
+
+      diocese:
+        diocese?.trim() ||
+        "",
+
+      parish:
+        parish?.trim() ||
+        "",
+
+      community:
+        community?.trim() ||
+        "",
+
+    };
+
+
+    /* =====================================================
+       11. ACTUALIZAR USUARIO
+       ===================================================== */
+
+    const updatedUser =
       await userMongoDAO
         .updateById(
           id,
-          {
-            fullName,
-
-            email:
-              email
-                .toLowerCase()
-                .trim(),
-
-            diocese:
-              diocese ?? "",
-
-            parish:
-              parish ?? "",
-
-            community:
-              community ?? "",
-          }
+          updateData
         );
 
+
+    /* =====================================================
+       12. RESPONDER
+       ===================================================== */
 
     return res
       .status(200)
       .json({
-        status:
-          "success",
+
+        status: "success",
 
         message:
-          "Responsable actualizado correctamente",
+          "Acceso actualizado correctamente.",
 
         payload:
-          updated,
+          updatedUser,
+
       });
 
-  } catch (error) {
 
-    if (
-      error.code === 11000
-    ) {
-      return res
-        .status(409)
-        .json({
-          status: "error",
-
-          message:
-            "Ya existe un usuario con ese correo electrónico",
-        });
-    }
+  } catch (
+    error
+  ) {
 
     next(error);
+
   }
+
 };
 
 /**
@@ -374,114 +539,274 @@ export const createUser = async (
   res,
   next
 ) => {
+
   try {
+
+    /* =====================================================
+       1. RECIBIR DATOS
+       ===================================================== */
+
     const {
       fullName,
       email,
       password,
+      role,
+      area,
       diocese,
       parish,
       community,
     } = req.body;
 
+
+    /* =====================================================
+       2. VALIDAR DATOS BÁSICOS
+       ===================================================== */
+
     if (
       !fullName ||
       !email ||
-      !password
+      !password ||
+      !role
     ) {
-      return res.status(400).json({
-        status: "error",
 
-        message:
-          "Nombre, correo y contraseña son obligatorios",
-      });
+      return res
+        .status(400)
+        .json({
+
+          status: "error",
+
+          message:
+            "Nombre, correo, contraseña y tipo de acceso son obligatorios.",
+
+        });
+
     }
 
-    if (password.length < 8) {
-      return res.status(400).json({
-        status: "error",
 
-        message:
-          "La contraseña debe tener al menos 8 caracteres",
-      });
+    /* =====================================================
+       3. VALIDAR CONTRASEÑA
+       ===================================================== */
+
+    if (
+      password.length < 8
+    ) {
+
+      return res
+        .status(400)
+        .json({
+
+          status: "error",
+
+          message:
+            "La contraseña debe contener al menos 8 caracteres.",
+
+        });
+
     }
+
+
+    /* =====================================================
+       4. VALIDAR ROLES PERMITIDOS
+       ===================================================== */
+
+    const allowedRoles = [
+
+      "delegado",
+
+      "responsable_area",
+
+      "logistica",
+
+    ];
+
+
+    if (
+      !allowedRoles.includes(
+        role
+      )
+    ) {
+
+      return res
+        .status(400)
+        .json({
+
+          status: "error",
+
+          message:
+            "El tipo de acceso seleccionado no es válido.",
+
+        });
+
+    }
+
+
+    /* =====================================================
+       5. VALIDAR ÁREA
+       ===================================================== */
+
+    const allowedAreas = [
+
+      "animacion",
+
+      "comunicacion",
+
+      "espiritualidad",
+
+      "formacion",
+
+      "tesoreria",
+
+      "secretaria",
+
+      "equipo_erj",
+
+    ];
+
+
+    if (
+      role ===
+        "responsable_area" &&
+      !allowedAreas.includes(
+        area
+      )
+    ) {
+
+      return res
+        .status(400)
+        .json({
+
+          status: "error",
+
+          message:
+            "Debe seleccionar un área válida.",
+
+        });
+
+    }
+
+
+    /* =====================================================
+       6. COMPROBAR EMAIL REPETIDO
+       ===================================================== */
+
+    const normalizedEmail =
+      email
+        .trim()
+        .toLowerCase();
+
 
     const existingUser =
-      await userMongoDAO.findByEmail(
-        email
-      );
+      await userMongoDAO
+        .findByEmail(
+          normalizedEmail
+        );
 
-    if (existingUser) {
-      return res.status(409).json({
-        status: "error",
 
-        message:
-          "Ya existe un usuario con ese correo electrónico",
-      });
+    if (
+      existingUser
+    ) {
+
+      return res
+        .status(409)
+        .json({
+
+          status: "error",
+
+          message:
+            "Ya existe un acceso con ese correo electrónico.",
+
+        });
+
     }
+
+
+    /* =====================================================
+       7. ENCRIPTAR CONTRASEÑA
+       ===================================================== */
 
     const passwordHash =
       await bcrypt.hash(
         password,
-        12
+        10
       );
 
-    const newUser =
-      await userMongoDAO.create({
-        fullName,
 
-        email:
-          email.toLowerCase().trim(),
+    /* =====================================================
+       8. CREAR USUARIO
+       ===================================================== */
 
-        passwordHash,
+    const user =
+      await userMongoDAO
+        .create({
 
-        role: "responsable",
+          fullName:
+            fullName.trim(),
 
-        diocese:
-          diocese ?? "",
+          email:
+            normalizedEmail,
 
-        parish:
-          parish ?? "",
+          passwordHash,
 
-        community:
-          community ?? "",
+          role,
 
-        active: true,
+          /*
+           * El área solamente
+           * corresponde al rol
+           * responsable_area.
+           */
+
+          area:
+            role ===
+              "responsable_area"
+
+              ? area
+
+              : null,
+
+          diocese:
+            diocese?.trim() ||
+            "",
+
+          parish:
+            parish?.trim() ||
+            "",
+
+          community:
+            community?.trim() ||
+            "",
+
+          active:
+            true,
+
+        });
+
+
+    /* =====================================================
+       9. RESPUESTA
+       ===================================================== */
+
+    return res
+      .status(201)
+      .json({
+
+        status:
+          "success",
+
+        message:
+          "Acceso creado correctamente.",
+
+        payload:
+          user,
+
       });
 
-    return res.status(201).json({
-      status: "success",
 
-      message:
-        "Responsable creado correctamente",
+  } catch (
+    error
+  ) {
 
-      payload: {
-        _id:
-          newUser._id,
-
-        fullName:
-          newUser.fullName,
-
-        email:
-          newUser.email,
-
-        role:
-          newUser.role,
-
-        diocese:
-          newUser.diocese,
-
-        parish:
-          newUser.parish,
-
-        community:
-          newUser.community,
-
-        active:
-          newUser.active,
-      },
-    });
-  } catch (error) {
     next(error);
+
   }
+
 };

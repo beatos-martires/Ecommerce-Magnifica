@@ -220,289 +220,739 @@ export const getRegistrationById =
 /**
  * POST /api/registrations
  */
-export const createRegistration =
-  async (
-    req,
-    res,
-    next
-  ) => {
-    try {
-      const activeEvent =
-        await getActiveEvent();
+/* =========================================================
+   CREAR INSCRIPCIÓN
+   ========================================================= */
 
-      if (!activeEvent) {
-        return res
-          .status(404)
-          .json({
-            status: "error",
+export const createRegistration = async (
+  req,
+  res,
+  next
+) => {
 
-            message:
-              "No existe un evento activo",
-          });
-      }
+  try {
 
-      if (
-        !activeEvent
-          .registrationOpen
-      ) {
-        return res
-          .status(403)
-          .json({
-            status: "error",
+    /* =====================================================
+       01. EVENTO ACTIVO
+       ===================================================== */
 
-            message:
-              "La preinscripción está cerrada",
-          });
-      }
+    const activeEvent =
+      await getActiveEvent();
 
-      const {
-        personal,
-        pastoral,
-        emergencyContact,
-        health,
-        guardian,
-      } = req.body;
 
-      if (
-        !personal?.fullName ||
-        !personal?.birthDate ||
-        !personal?.dni ||
-        !personal?.phone
-      ) {
-        return res
-          .status(400)
-          .json({
-            status: "error",
-
-            message:
-              "Faltan datos personales obligatorios",
-          });
-      }
-
-      const birthDate =
-        new Date(
-          personal.birthDate
-        );
-
-      if (
-        Number.isNaN(
-          birthDate.getTime()
-        )
-      ) {
-        return res
-          .status(400)
-          .json({
-            status: "error",
-
-            message:
-              "La fecha de nacimiento no es válida",
-          });
-      }
-
-      if (
-        birthDate >
-        new Date()
-      ) {
-        return res
-          .status(400)
-          .json({
-            status: "error",
-
-            message:
-              "La fecha de nacimiento no puede ser futura",
-          });
-      }
-
-      const age =
-        calculateAge(
-          birthDate,
-
-          activeEvent.startDate ??
-            new Date()
-        );
-
-      if (age < 0) {
-        return res
-          .status(400)
-          .json({
-            status: "error",
-
-            message:
-              "La fecha de nacimiento no es válida",
-          });
-      }
-
-      /*
-       * Para menores de edad exigimos
-       * un adulto responsable.
-       */
-      if (
-        age < 18 &&
-        (
-          !guardian?.fullName ||
-          !guardian?.relationship ||
-          !guardian?.phone
-        )
-      ) {
-        return res
-          .status(400)
-          .json({
-            status: "error",
-
-            message:
-              "Los menores de edad deben informar un adulto responsable",
-          });
-      }
-
-      if (
-        !pastoral
-          ?.participationType
-      ) {
-        return res
-          .status(400)
-          .json({
-            status: "error",
-
-            message:
-              "Debe indicar cómo participa",
-          });
-      }
-
-      if (
-        !emergencyContact
-          ?.fullName ||
-        !emergencyContact
-          ?.relationship ||
-        !emergencyContact
-          ?.phone
-      ) {
-        return res
-          .status(400)
-          .json({
-            status: "error",
-
-            message:
-              "El contacto de emergencia es obligatorio",
-          });
-      }
-
-      /*
-       * Si el responsable tiene
-       * diócesis/parroquia/comunidad,
-       * sirven como valores predeterminados.
-       */
-      const finalPastoral = {
-        ...pastoral,
-
-        diocese:
-          pastoral?.diocese ||
-          req.session.user
-            .diocese,
-
-        parish:
-          pastoral?.parish ||
-          req.session.user
-            .parish,
-
-        community:
-          pastoral?.community ||
-          req.session.user
-            .community ||
-          "",
-      };
-
-      const registration =
-        await registrationMongoDAO
-          .create({
-            event:
-              activeEvent._id,
-
-            personal: {
-              ...personal,
-
-              dni:
-                String(
-                  personal.dni
-                )
-                  .replace(
-                    /\D/g,
-                    ""
-                  ),
-            },
-
-            pastoral:
-              finalPastoral,
-
-            emergencyContact,
-
-            health:
-              health ?? {},
-
-            guardian:
-              guardian ?? {},
-
-            status:
-              "preinscripto",
-
-            /*
-             * Este dato NO viene del usuario.
-             * Lo toma de la sesión.
-             */
-            createdBy:
-              req.session.user.id,
-          });
-
-      await registration.populate(
-        [
-          {
-            path: "event",
-
-            select:
-              "name startDate endDate location",
-          },
-
-          {
-            path: "createdBy",
-
-            select:
-              "fullName email role diocese parish community",
-          },
-        ]
-      );
+    if (!activeEvent) {
 
       return res
-        .status(201)
+        .status(404)
         .json({
-          status: "success",
+
+          status: "error",
 
           message:
-            "Preinscripción realizada correctamente",
+            "No existe un encuentro activo.",
 
-          payload: {
-            ...registration.toObject(),
-            age,
-          },
         });
-    } catch (error) {
-      /*
-       * DNI repetido en el mismo evento.
-       */
+
+    }
+
+
+    /* =====================================================
+       02. PREINSCRIPCIÓN ABIERTA
+       ===================================================== */
+
+    if (
+      !activeEvent.registrationOpen
+    ) {
+
+      return res
+        .status(403)
+        .json({
+
+          status: "error",
+
+          message:
+            "La preinscripción se encuentra cerrada.",
+
+        });
+
+    }
+
+
+    /* =====================================================
+       03. DATOS RECIBIDOS
+       ===================================================== */
+
+    const {
+
+      personal,
+
+      pastoral,
+
+      emergencyContact,
+
+      health,
+
+      guardian,
+
+      serverData,
+
+    } = req.body;
+
+
+    /* =====================================================
+       04. USUARIO QUE REALIZA LA CARGA
+       ===================================================== */
+
+    const currentUser =
+      req.session.user;
+
+
+    if (!currentUser) {
+
+      return res
+        .status(401)
+        .json({
+
+          status: "error",
+
+          message:
+            "Debe iniciar sesión.",
+
+        });
+
+    }
+
+
+    /* =====================================================
+       05. DEFINIR TIPO DE INSCRIPCIÓN
+       SEGÚN EL ROL
+
+       IMPORTANTE:
+       No confiamos en registrationType enviado
+       desde el navegador.
+
+       El servidor decide qué puede cargar
+       cada usuario.
+       ===================================================== */
+
+    let registrationType =
+      "encuentrista";
+
+
+    /* Delegado */
+
+    if (
+      currentUser.role ===
+      "delegado"
+    ) {
+
+      registrationType =
+        "encuentrista";
+
+    }
+
+
+    /* Responsable de Área */
+
+    if (
+      currentUser.role ===
+      "responsable_area"
+    ) {
+
+      registrationType =
+        "area";
+
+    }
+
+
+    /* Logística */
+
+    if (
+      currentUser.role ===
+      "logistica"
+    ) {
+
+      registrationType =
+        "servidor";
+
+    }
+
+
+    /* Administrador Regional */
+
+    if (
+      currentUser.role ===
+      "admin"
+    ) {
+
+      registrationType =
+        "encuentrista";
+
+    }
+
+
+    /* =====================================================
+       06. VALIDAR ROL
+       ===================================================== */
+
+    const allowedRoles = [
+
+      "admin",
+
+      "delegado",
+
+      "responsable_area",
+
+      "logistica",
+
+    ];
+
+
+    if (
+      !allowedRoles.includes(
+        currentUser.role
+      )
+    ) {
+
+      return res
+        .status(403)
+        .json({
+
+          status: "error",
+
+          message:
+            "Este usuario no tiene permiso para realizar inscripciones.",
+
+        });
+
+    }
+
+
+    /* =====================================================
+       07. DATOS PERSONALES OBLIGATORIOS
+       ===================================================== */
+
+    if (
+      !personal?.fullName ||
+      !personal?.birthDate ||
+      !personal?.dni ||
+      !personal?.phone
+    ) {
+
+      return res
+        .status(400)
+        .json({
+
+          status: "error",
+
+          message:
+            "Debe completar los datos personales obligatorios.",
+
+        });
+
+    }
+
+
+    /* =====================================================
+       08. VALIDAR FECHA DE NACIMIENTO
+       ===================================================== */
+
+    const birthDate =
+      new Date(
+        personal.birthDate
+      );
+
+
+    if (
+      Number.isNaN(
+        birthDate.getTime()
+      )
+    ) {
+
+      return res
+        .status(400)
+        .json({
+
+          status: "error",
+
+          message:
+            "La fecha de nacimiento no es válida.",
+
+        });
+
+    }
+
+
+    if (
+      birthDate >
+      new Date()
+    ) {
+
+      return res
+        .status(400)
+        .json({
+
+          status: "error",
+
+          message:
+            "La fecha de nacimiento no puede ser futura.",
+
+        });
+
+    }
+
+
+    /* =====================================================
+       09. CALCULAR EDAD
+       ===================================================== */
+
+    const age =
+      calculateAge(
+
+        birthDate,
+
+        activeEvent.startDate ||
+        new Date()
+
+      );
+
+
+    /* =====================================================
+       10. MENOR DE EDAD
+       ===================================================== */
+
+    if (
+      age < 18 &&
+      (
+        !guardian?.fullName ||
+        !guardian?.relationship ||
+        !guardian?.phone
+      )
+    ) {
+
+      return res
+        .status(400)
+        .json({
+
+          status: "error",
+
+          message:
+            "Los menores de edad deben informar un adulto responsable.",
+
+        });
+
+    }
+
+
+    /* =====================================================
+       11. DATOS PASTORALES
+       ===================================================== */
+
+    if (
+      !pastoral?.diocese
+    ) {
+
+      return res
+        .status(400)
+        .json({
+
+          status: "error",
+
+          message:
+            "Debe indicar la diócesis de procedencia.",
+
+        });
+
+    }
+
+
+    /* =====================================================
+       12. CONTACTO DE EMERGENCIA
+       ===================================================== */
+
+    if (
+      !emergencyContact?.fullName ||
+      !emergencyContact?.relationship ||
+      !emergencyContact?.phone
+    ) {
+
+      return res
+        .status(400)
+        .json({
+
+          status: "error",
+
+          message:
+            "Debe completar el contacto de emergencia.",
+
+        });
+
+    }
+
+
+    /* =====================================================
+       13. RESPONSABLE DE ÁREA
+
+       El área NO se toma del formulario.
+
+       Se toma directamente del acceso
+       del Responsable de Área.
+       ===================================================== */
+
+    let areaData = {};
+
+
+    if (
+      registrationType ===
+      "area"
+    ) {
+
+      const allowedAreas = [
+
+        "animacion",
+
+        "comunicacion",
+
+        "espiritualidad",
+
+        "formacion",
+
+        "tesoreria",
+
+        "secretaria",
+
+        "equipo_erj",
+
+      ];
+
+
       if (
-        error.code === 11000
+        !allowedAreas.includes(
+          currentUser.area
+        )
       ) {
+
         return res
-          .status(409)
+          .status(400)
           .json({
+
             status: "error",
 
             message:
-              "Ya existe una inscripción con ese DNI para este encuentro",
+              "El Responsable de Área no tiene un área válida asignada.",
+
           });
+
       }
 
-      next(error);
+
+      areaData = {
+
+        area:
+          currentUser.area,
+
+      };
+
     }
-  };
+
+
+    /* =====================================================
+       14. SERVIDOR - LOGÍSTICA
+       ===================================================== */
+
+    let finalServerData = {};
+
+
+    if (
+      registrationType ===
+      "servidor"
+    ) {
+
+      const allowedTasks = [
+
+        "logistica",
+
+        "general",
+
+        "cocina",
+
+      ];
+
+
+      if (
+        !allowedTasks.includes(
+          serverData?.task
+        )
+      ) {
+
+        return res
+          .status(400)
+          .json({
+
+            status: "error",
+
+            message:
+              "Debe indicar una tarea válida para el servidor.",
+
+          });
+
+      }
+
+
+      finalServerData = {
+
+        task:
+          serverData.task,
+
+      };
+
+    }
+
+
+    /* =====================================================
+       15. DATOS PASTORALES FINALES
+       ===================================================== */
+
+    const finalPastoral = {
+
+      ...pastoral,
+
+
+      diocese:
+        pastoral.diocese ||
+        currentUser.diocese ||
+        "",
+
+
+      parish:
+        pastoral.parish ||
+        currentUser.parish ||
+        "",
+
+
+      community:
+        pastoral.community ||
+        currentUser.community ||
+        "",
+
+    };
+
+
+    /*
+     * Si la persona es servidor,
+     * la participación queda marcada
+     * automáticamente como servidor.
+     */
+
+    if (
+      registrationType ===
+      "servidor"
+    ) {
+
+      finalPastoral
+        .participationType =
+        "servidor";
+
+    }
+
+
+    /*
+     * Para integrantes de Área usamos
+     * registrationType = "area".
+     *
+     * No necesitamos convertirlos
+     * artificialmente en servidores
+     * o encuentristas.
+     */
+
+
+    /* =====================================================
+       16. NORMALIZAR DNI
+       ===================================================== */
+
+    const normalizedDni =
+      String(
+        personal.dni
+      )
+        .replace(
+          /\D/g,
+          ""
+        );
+
+
+    /* =====================================================
+       17. CREAR INSCRIPCIÓN
+       ===================================================== */
+
+    const registration =
+      await registrationMongoDAO
+        .create({
+
+          event:
+            activeEvent._id,
+
+
+          registrationType,
+
+
+          personal: {
+
+            ...personal,
+
+            fullName:
+              personal.fullName
+                .trim(),
+
+            dni:
+              normalizedDni,
+
+          },
+
+
+          pastoral:
+            finalPastoral,
+
+
+          emergencyContact,
+
+
+          health:
+            health || {},
+
+
+          guardian:
+            age < 18
+              ? guardian
+              : {},
+
+
+          /*
+           * Solo existe para
+           * integrantes de Área.
+           */
+
+          areaData,
+
+
+          /*
+           * Solo existe para
+           * servidores.
+           */
+
+          serverData:
+            finalServerData,
+
+
+          status:
+            "preinscripto",
+
+
+          createdBy:
+            currentUser.id,
+
+        });
+
+
+    /* =====================================================
+       18. COMPLETAR DATOS RELACIONADOS
+       ===================================================== */
+
+    await registration.populate(
+      [
+
+        {
+
+          path:
+            "event",
+
+          select:
+            "name startDate endDate location",
+
+        },
+
+        {
+
+          path:
+            "createdBy",
+
+          select:
+            "fullName email role diocese parish community area",
+
+        },
+
+      ]
+    );
+
+
+    /* =====================================================
+       19. RESPUESTA
+       ===================================================== */
+
+    return res
+      .status(201)
+      .json({
+
+        status:
+          "success",
+
+        message:
+          registrationType ===
+            "servidor"
+
+            ? "Servidor registrado correctamente."
+
+            : registrationType ===
+                "area"
+
+              ? "Integrante de área registrado correctamente."
+
+              : "Preinscripción realizada correctamente.",
+
+        payload: {
+
+          ...registration
+            .toObject(),
+
+          age,
+
+        },
+
+      });
+
+
+  } catch (
+    error
+  ) {
+
+
+    /* =====================================================
+       DNI REPETIDO EN EL MISMO ENCUENTRO
+       ===================================================== */
+
+    if (
+      error.code === 11000
+    ) {
+
+      return res
+        .status(409)
+        .json({
+
+          status:
+            "error",
+
+          message:
+            "Ya existe una inscripción con ese DNI para este encuentro.",
+
+        });
+
+    }
+
+
+    next(error);
+
+  }
+
+};
 
 
 /**

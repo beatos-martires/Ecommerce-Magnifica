@@ -8,7 +8,8 @@
     "start": "node src/app.js",
     "dev": "nodemon src/app.js",
     "seed:admin": "node src/scripts/seedAdmin.js",
-    "seed:event": "node src/scripts/seedEvent.js"
+    "seed:event": "node src/scripts/seedEvent.js",
+    "migrate:roles": "node src/scripts/migrateRoles.js"
   },
   "keywords": [
     "ecommerce",

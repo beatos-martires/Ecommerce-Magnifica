@@ -9,6 +9,47 @@ const registrationSchema = new mongoose.Schema(
       required: true,
     },
 
+    registrationType: {
+      type: String,
+
+    enum: [
+    "encuentrista",
+    "area",
+    "servidor",
+    ],
+
+    default: "encuentrista",
+
+    required: true,
+    },
+
+    //AREA
+    areaData: {area: {
+    type: String,
+    enum: [
+      "animacion",
+      "comunicacion",
+      "espiritualidad",
+      "formacion",
+      "tesoreria",
+      "secretaria",
+      "equipo_erj",
+    ],
+    default: null,},
+    },
+
+    //DATOS DE SERVIDORES
+    serverData: {
+    task: {
+    type: String,
+    enum: [
+      "logistica",
+      "general",
+      "cocina",
+    ],
+    default: null,},
+    },
+
     // DATOS PERSONALES
     personal: {
       fullName: {

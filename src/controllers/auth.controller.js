@@ -92,6 +92,9 @@ export const login = async (
       role:
         user.role,
 
+      area: 
+        user.area || null,
+
       diocese:
         user.diocese,
 

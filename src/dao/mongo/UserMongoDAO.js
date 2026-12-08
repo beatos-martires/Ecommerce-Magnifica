@@ -66,35 +66,55 @@ class UserMongoDAO {
    * - rol
    */
   async updateById(
-    id,
-    data
-  ) {
+  id,
+  data
+) {
 
-    const updateData = {
-      ...data,
-    };
+  const updatedData = {
+    ...data,
+  };
 
-    delete updateData._id;
-    delete updateData.id;
-    delete updateData.passwordHash;
-    delete updateData.password;
-    delete updateData.role;
 
-    return UserModel
-      .findByIdAndUpdate(
-        id,
-        updateData,
-        {
-          new: true,
-          runValidators: true,
-        }
-      )
-      .select(
-        "-passwordHash"
-      )
-      .lean();
-  }
+  /*
+   * Campos que nunca permitimos
+   * modificar desde esta función
+   */
 
+  delete updatedData._id;
+  delete updatedData.id;
+  delete updatedData.passwordHash;
+  delete updatedData.password;
+
+
+  /*
+   * IMPORTANTE:
+   * Ya NO eliminamos role.
+   *
+   * De esta manera podemos actualizar:
+   * - role
+   * - area
+   * - diocese
+   * - parish
+   * - community
+   * - fullName
+   * - email
+   */
+
+
+  return UserModel
+    .findByIdAndUpdate(
+      id,
+      updatedData,
+      {
+        new: true,
+        runValidators: true,
+      }
+    )
+    .select(
+      "-passwordHash"
+    );
+
+}
 
   /**
    * Activar o desactivar usuario.

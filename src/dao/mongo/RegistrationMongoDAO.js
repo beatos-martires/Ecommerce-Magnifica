@@ -13,7 +13,7 @@ class RegistrationMongoDAO {
    * ve solamente las que creó.
    */
 
-  async getAll({
+    async getAll({
   eventId,
   userId,
   role,
@@ -21,48 +21,85 @@ class RegistrationMongoDAO {
   status,
   participationType,
   diocese,
-}) {
-  const filter = {
-    event: eventId,
-  };
 
-  /*
-   * El responsable solamente
-   * puede ver sus propias cargas.
-   */
-  if (role !== "admin") {
-    filter.createdBy = userId;
+  // NUEVOS FILTROS
+  registrationType,
+  area,
+  serverTask,
+} = {}) {
+
+  /* =====================================================
+     1. FILTRO BASE
+     ===================================================== */
+
+  const filter = {};
+
+
+  if (eventId) {
+    filter.event = eventId;
   }
 
-  /*
-   * Búsqueda por nombre o DNI.
-   */
+
+  /* =====================================================
+     2. PERMISOS
+
+     El administrador ve todo.
+     Los demás usuarios solamente ven
+     las personas cargadas por ellos.
+     ===================================================== */
+
   if (
-    search &&
-    String(search).trim() !== ""
+    role !== "admin" &&
+    userId
   ) {
-    const value =
-      String(search).trim();
+
+    filter.createdBy =
+      userId;
+
+  }
+
+
+  /* =====================================================
+     3. BÚSQUEDA POR NOMBRE O DNI
+     ===================================================== */
+
+  if (search) {
+
+    const cleanSearch =
+      search.trim();
+
 
     filter.$or = [
+
       {
         "personal.fullName": {
-          $regex: value,
-          $options: "i",
+          $regex:
+            cleanSearch,
+
+          $options:
+            "i",
         },
       },
+
       {
         "personal.dni": {
-          $regex: value,
-          $options: "i",
+          $regex:
+            cleanSearch,
+
+          $options:
+            "i",
         },
       },
+
     ];
+
   }
 
-  /*
-   * Filtro por estado.
-   */
+
+  /* =====================================================
+     4. ESTADO
+     ===================================================== */
+
   if (
     status &&
     [
@@ -71,59 +108,480 @@ class RegistrationMongoDAO {
       "cancelado",
     ].includes(status)
   ) {
-    filter.status = status;
+
+    filter.status =
+      status;
+
   }
 
-  /*
-   * Filtro por forma de participación.
-   */
+
+  /* =====================================================
+     5. TIPO DE PARTICIPACIÓN PASTORAL
+     ===================================================== */
+
   if (
-    participationType &&
-    [
-      "encuentrista",
-      "servidor",
-      "sacerdote",
-      "consagrado",
-    ].includes(participationType)
+    participationType
   ) {
+
     filter[
       "pastoral.participationType"
-    ] = participationType;
+    ] =
+      participationType;
+
   }
 
-  /*
-   * Filtro por diócesis.
-   */
+
+  /* =====================================================
+     6. DIÓCESIS
+     ===================================================== */
+
   if (
-    diocese &&
-    String(diocese).trim() !== ""
+    diocese
   ) {
+
     filter[
       "pastoral.diocese"
     ] = {
+
       $regex:
-        `^${String(diocese).trim()}$`,
+        `^${diocese.trim()}$`,
 
       $options:
         "i",
+
     };
+
   }
 
-  return RegistrationModel.find(
-    filter
-  )
+
+  /* =====================================================
+     7. NUEVO:
+     TIPO DE REGISTRO
+     ===================================================== */
+
+  if (
+    registrationType &&
+    [
+      "encuentrista",
+      "area",
+      "servidor",
+    ].includes(
+      registrationType
+    )
+  ) {
+
+    filter.registrationType =
+      registrationType;
+
+  }
+
+
+  /* =====================================================
+     8. NUEVO:
+     ÁREA
+     ===================================================== */
+
+  if (
+    area &&
+    [
+      "animacion",
+      "comunicacion",
+      "espiritualidad",
+      "formacion",
+      "tesoreria",
+      "secretaria",
+      "equipo_erj",
+    ].includes(area)
+  ) {
+
+    filter[
+      "areaData.area"
+    ] =
+      area;
+
+  }
+
+
+  /* =====================================================
+     9. NUEVO:
+     TAREA DEL SERVIDOR
+     ===================================================== */
+
+  if (
+    serverTask &&
+    [
+      "logistica",
+      "general",
+      "cocina",
+    ].includes(
+      serverTask
+    )
+  ) {
+
+    filter[
+      "serverData.task"
+    ] =
+      serverTask;
+
+  }
+
+
+  /* =====================================================
+     10. CONSULTA
+     ===================================================== */
+
+  return RegistrationModel
+    .find(
+      filter
+    )
+
     .populate(
       "event",
       "name startDate endDate location"
     )
+
     .populate(
       "createdBy",
-      "fullName email role diocese parish community"
+      "fullName email role diocese parish community area"
     )
+
     .sort({
       "personal.fullName": 1,
-    })
-    .lean();
+    });
+
+}
+
+  /* =========================================================
+   ESTADÍSTICAS GENERALES DEL ENCUENTRO
+   ========================================================= */
+
+async getAdminStats(
+  eventId
+) {
+
+  /* =====================================================
+     1. FILTRO DEL ENCUENTRO
+     ===================================================== */
+
+  const baseFilter = {
+    event: eventId,
+  };
+
+
+  /* =====================================================
+     2. TOTAL GENERAL
+     ===================================================== */
+
+  const total =
+    await RegistrationModel
+      .countDocuments(
+        baseFilter
+      );
+
+
+  /* =====================================================
+     3. POR TIPO DE REGISTRO
+     ===================================================== */
+
+  const encuentristas =
+    await RegistrationModel
+      .countDocuments({
+
+        ...baseFilter,
+
+        registrationType:
+          "encuentrista",
+
+      });
+
+
+  const integrantesArea =
+    await RegistrationModel
+      .countDocuments({
+
+        ...baseFilter,
+
+        registrationType:
+          "area",
+
+      });
+
+
+  const servidores =
+    await RegistrationModel
+      .countDocuments({
+
+        ...baseFilter,
+
+        registrationType:
+          "servidor",
+
+      });
+
+
+  /* =====================================================
+     4. POR ESTADO
+     ===================================================== */
+
+  const preinscriptos =
+    await RegistrationModel
+      .countDocuments({
+
+        ...baseFilter,
+
+        status:
+          "preinscripto",
+
+      });
+
+
+  const confirmados =
+    await RegistrationModel
+      .countDocuments({
+
+        ...baseFilter,
+
+        status:
+          "confirmado",
+
+      });
+
+
+  const cancelados =
+    await RegistrationModel
+      .countDocuments({
+
+        ...baseFilter,
+
+        status:
+          "cancelado",
+
+      });
+
+
+  /* =====================================================
+     5. ÁREAS
+     ===================================================== */
+
+  const animacion =
+    await RegistrationModel
+      .countDocuments({
+
+        ...baseFilter,
+
+        registrationType:
+          "area",
+
+        "areaData.area":
+          "animacion",
+
+      });
+
+
+  const comunicacion =
+    await RegistrationModel
+      .countDocuments({
+
+        ...baseFilter,
+
+        registrationType:
+          "area",
+
+        "areaData.area":
+          "comunicacion",
+
+      });
+
+
+  const espiritualidad =
+    await RegistrationModel
+      .countDocuments({
+
+        ...baseFilter,
+
+        registrationType:
+          "area",
+
+        "areaData.area":
+          "espiritualidad",
+
+      });
+
+
+  const formacion =
+    await RegistrationModel
+      .countDocuments({
+
+        ...baseFilter,
+
+        registrationType:
+          "area",
+
+        "areaData.area":
+          "formacion",
+
+      });
+
+
+  const tesoreria =
+    await RegistrationModel
+      .countDocuments({
+
+        ...baseFilter,
+
+        registrationType:
+          "area",
+
+        "areaData.area":
+          "tesoreria",
+
+      });
+
+
+  const secretaria =
+    await RegistrationModel
+      .countDocuments({
+
+        ...baseFilter,
+
+        registrationType:
+          "area",
+
+        "areaData.area":
+          "secretaria",
+
+      });
+
+
+  const equipoErj =
+    await RegistrationModel
+      .countDocuments({
+
+        ...baseFilter,
+
+        registrationType:
+          "area",
+
+        "areaData.area":
+          "equipo_erj",
+
+      });
+
+
+  /* =====================================================
+     6. SERVIDORES POR TAREA
+     ===================================================== */
+
+  const servidoresLogistica =
+    await RegistrationModel
+      .countDocuments({
+
+        ...baseFilter,
+
+        registrationType:
+          "servidor",
+
+        "serverData.task":
+          "logistica",
+
+      });
+
+
+  const servidoresGeneral =
+    await RegistrationModel
+      .countDocuments({
+
+        ...baseFilter,
+
+        registrationType:
+          "servidor",
+
+        "serverData.task":
+          "general",
+
+      });
+
+
+  const servidoresCocina =
+    await RegistrationModel
+      .countDocuments({
+
+        ...baseFilter,
+
+        registrationType:
+          "servidor",
+
+        "serverData.task":
+          "cocina",
+
+      });
+
+
+  /* =====================================================
+     7. DEVOLVER ESTADÍSTICAS
+     ===================================================== */
+
+  return {
+
+    total,
+
+
+    tipos: {
+
+      encuentristas,
+
+      integrantesArea,
+
+      servidores,
+
+    },
+
+
+    estados: {
+
+      preinscriptos,
+
+      confirmados,
+
+      cancelados,
+
+    },
+
+
+    areas: {
+
+      animacion,
+
+      comunicacion,
+
+      espiritualidad,
+
+      formacion,
+
+      tesoreria,
+
+      secretaria,
+
+      equipoErj,
+
+    },
+
+
+    servidores: {
+
+      logistica:
+        servidoresLogistica,
+
+      general:
+        servidoresGeneral,
+
+      cocina:
+        servidoresCocina,
+
+    },
+
+  };
+
 }
 
 /**
