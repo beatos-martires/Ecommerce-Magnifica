@@ -144,8 +144,66 @@ export const renderDashboard =
           ? req.query.diocese.trim()
           : "";
 
+      const registrationType =
+        typeof req.query.registrationType
+          === "string"
+          ? req.query.registrationType
+          : "";
 
-      /*
+
+      const area =
+        typeof req.query.area
+          === "string"
+          ? req.query.area
+          : "";
+
+
+      const serverTask =
+        typeof req.query.serverTask
+          === "string"
+          ? req.query.serverTask
+          : "";
+
+      const areaLabels = {
+
+  animacion:
+    "Animación",
+
+  comunicacion:
+    "Comunicación",
+
+  espiritualidad:
+    "Espiritualidad",
+
+  formacion:
+    "Formación",
+
+  tesoreria:
+    "Tesorería",
+
+  secretaria:
+    "Secretaría",
+
+  equipo_erj:
+    "Equipo ERJ",
+
+};
+
+
+const serverTaskLabels = {
+
+  logistica:
+    "Logística",
+
+  general:
+    "General",
+
+  cocina:
+    "Cocina",
+
+};
+      
+          /*
        * Primero obtenemos TODAS las
        * inscripciones que puede ver
        * este usuario.
@@ -163,6 +221,20 @@ export const renderDashboard =
 
             role:
               req.session.user.role,
+
+            search,
+
+            status,
+
+            participationType,
+
+            diocese,
+
+            registrationType,
+
+            area,
+
+            serverTask,
           });
 
 
@@ -188,6 +260,22 @@ export const renderDashboard =
             diocese,
           });
 
+          let adminStats =
+  null;
+
+
+if (
+  req.session.user.role ===
+  "admin"
+) {
+
+  adminStats =
+    await registrationMongoDAO
+      .getAdminStats(
+        activeEvent._id
+      );
+
+}
 
       /*
        * Diócesis disponibles para
@@ -545,6 +633,9 @@ export const renderDashboard =
             req.session.user
               .role ===
             "admin",
+
+          adminStats,
+
         }
       );
     } catch (error) {
