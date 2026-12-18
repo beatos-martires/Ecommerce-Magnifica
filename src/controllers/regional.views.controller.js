@@ -629,12 +629,116 @@ if (
             participationType ===
             "consagrado",
 
+          registrationType:
+  registration
+    .registrationType ||
+  "encuentrista",
+
+
+isTypeEncuentrista:
+  !registration
+    .registrationType ||
+  registration
+    .registrationType ===
+    "encuentrista",
+
+
+isTypeArea:
+  registration
+    .registrationType ===
+    "area",
+
+
+isTypeServidor:
+  registration
+    .registrationType ===
+    "servidor",
+
+
+areaLabel:
+  areaLabels[
+    registration
+      .areaData
+      ?.area
+  ] || "",
+
+
+serverTaskLabel:
+  serverTaskLabels[
+    registration
+      .serverData
+      ?.task
+  ] || "",
+
+
+
           isAdmin:
             req.session.user
               .role ===
             "admin",
 
           adminStats,
+
+          registrationType,
+
+area,
+
+serverTask,
+
+
+isRegistrationEncuentrista:
+  registrationType ===
+  "encuentrista",
+
+isRegistrationArea:
+  registrationType ===
+  "area",
+
+isRegistrationServidor:
+  registrationType ===
+  "servidor",
+
+
+isAreaAnimacion:
+  area ===
+  "animacion",
+
+isAreaComunicacion:
+  area ===
+  "comunicacion",
+
+isAreaEspiritualidad:
+  area ===
+  "espiritualidad",
+
+isAreaFormacion:
+  area ===
+  "formacion",
+
+isAreaTesoreria:
+  area ===
+  "tesoreria",
+
+isAreaSecretaria:
+  area ===
+  "secretaria",
+
+isAreaEquipoErj:
+  area ===
+  "equipo_erj",
+
+
+isServerLogistica:
+  serverTask ===
+  "logistica",
+
+isServerGeneral:
+  serverTask ===
+  "general",
+
+isServerCocina:
+  serverTask ===
+  "cocina",
 
         }
       );

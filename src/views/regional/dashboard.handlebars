@@ -90,6 +90,115 @@
 
   </div>
 
+  {{#if isAdmin}}
+
+  <section class="admin-dashboard-stats">
+
+    <h2>
+      Resumen general del encuentro
+    </h2>
+
+
+    <div class="stats-grid">
+
+
+      <div class="stat-card stat-total">
+
+        <span>
+          Total registrados
+        </span>
+
+        <strong>
+          {{adminStats.total}}
+        </strong>
+
+      </div>
+
+
+      <div class="stat-card stat-encuentristas">
+
+        <span>
+          Encuentristas
+        </span>
+
+        <strong>
+          {{adminStats.tipos.encuentristas}}
+        </strong>
+
+      </div>
+
+
+      <div class="stat-card stat-area">
+
+        <span>
+          Equipos de Área
+        </span>
+
+        <strong>
+          {{adminStats.tipos.integrantesArea}}
+        </strong>
+
+      </div>
+
+
+      <div class="stat-card stat-servidores">
+
+        <span>
+          Servidores
+        </span>
+
+        <strong>
+          {{adminStats.tipos.servidores}}
+        </strong>
+
+      </div>
+
+
+      <div class="stat-card">
+
+        <span>
+          Preinscriptos
+        </span>
+
+        <strong>
+          {{adminStats.estados.preinscriptos}}
+        </strong>
+
+      </div>
+
+
+      <div class="stat-card stat-confirmados">
+
+        <span>
+          Confirmados
+        </span>
+
+        <strong>
+          {{adminStats.estados.confirmados}}
+        </strong>
+
+      </div>
+
+
+      <div class="stat-card stat-cancelados">
+
+        <span>
+          Cancelados
+        </span>
+
+        <strong>
+          {{adminStats.estados.cancelados}}
+        </strong>
+
+      </div>
+
+
+    </div>
+
+  </section>
+
+{{/if}}
+
 
   {{#if isAdmin}}
 
@@ -201,6 +310,135 @@
 
 
   <!-- FILTROS -->
+
+  <div class="form-field">
+
+  <label for="registrationType">
+    Tipo de registro
+  </label>
+
+  <select
+    id="registrationType"
+    name="registrationType"
+  >
+
+    <option value="">
+      Todos
+    </option>
+
+    <option
+      value="encuentrista"
+      {{#if isRegistrationEncuentrista}}
+        selected
+      {{/if}}
+    >
+      Encuentristas
+    </option>
+
+    <option
+      value="area"
+      {{#if isRegistrationArea}}
+        selected
+      {{/if}}
+    >
+      Equipos de Área
+    </option>
+
+    <option
+      value="servidor"
+      {{#if isRegistrationServidor}}
+        selected
+      {{/if}}
+    >
+      Servidores
+    </option>
+
+  </select>
+
+</div>
+
+<div class="form-field">
+
+  <label for="area">
+    Área
+  </label>
+
+  <select
+    id="area"
+    name="area"
+  >
+
+    <option value="">
+      Todas las áreas
+    </option>
+
+    <option
+      value="animacion"
+      {{#if isAreaAnimacion}}
+        selected
+      {{/if}}
+    >
+      Animación
+    </option>
+
+    <option
+      value="comunicacion"
+      {{#if isAreaComunicacion}}
+        selected
+      {{/if}}
+    >
+      Comunicación
+    </option>
+
+    <option
+      value="espiritualidad"
+      {{#if isAreaEspiritualidad}}
+        selected
+      {{/if}}
+    >
+      Espiritualidad
+    </option>
+
+    <option
+      value="formacion"
+      {{#if isAreaFormacion}}
+        selected
+      {{/if}}
+    >
+      Formación
+    </option>
+
+    <option
+      value="tesoreria"
+      {{#if isAreaTesoreria}}
+        selected
+      {{/if}}
+    >
+      Tesorería
+    </option>
+
+    <option
+      value="secretaria"
+      {{#if isAreaSecretaria}}
+        selected
+      {{/if}}
+    >
+      Secretaría
+    </option>
+
+    <option
+      value="equipo_erj"
+      {{#if isAreaEquipoErj}}
+        selected
+      {{/if}}
+    >
+      Equipo ERJ
+    </option>
+
+  </select>
+
+</div>
+
 
   <section class="filters-panel">
 
@@ -449,6 +687,10 @@
             </th>
 
             <th>
+              Tipo
+            </th>
+
+            <th>
               Participa como
             </th>
 
@@ -510,6 +752,51 @@
                 {{age}}
               </td>
 
+              <td>
+
+  {{#if isTypeEncuentrista}}
+
+    <span class="type-badge type-encuentrista">
+      Encuentrista
+    </span>
+
+  {{/if}}
+
+
+  {{#if isTypeArea}}
+
+    <span class="type-badge type-area">
+      Equipo de Área
+    </span>
+
+    {{#if areaLabel}}
+
+      <small class="type-detail">
+        {{areaLabel}}
+      </small>
+
+    {{/if}}
+
+  {{/if}}
+
+
+  {{#if isTypeServidor}}
+
+    <span class="type-badge type-servidor">
+      Servidor
+    </span>
+
+    {{#if serverTaskLabel}}
+
+      <small class="type-detail">
+        {{serverTaskLabel}}
+      </small>
+
+    {{/if}}
+
+  {{/if}}
+
+</td>
 
               <td>
                 {{participationType}}

@@ -2653,3 +2653,127 @@ p {
   }
 
 }
+
+/* =========================================================
+   33. TIPOS DE PARTICIPANTES
+   ========================================================= */
+
+.type-badge {
+
+  display:
+    inline-block;
+
+  padding:
+    5px 9px;
+
+  border-radius:
+    999px;
+
+  font-size:
+    11px;
+
+  font-weight:
+    700;
+
+  white-space:
+    nowrap;
+
+}
+
+
+/* ENCUENTRISTA */
+
+.type-encuentrista {
+
+  background:
+    #E5F1FF;
+
+  color:
+    #245D99;
+
+}
+
+
+/* EQUIPO DE ÁREA */
+
+.type-area {
+
+  background:
+    #DFF1E2;
+
+  color:
+    var(--verde-esperanza);
+
+}
+
+
+/* SERVIDOR */
+
+.type-servidor {
+
+  background:
+    #FFF0DB;
+
+  color:
+    #A95600;
+
+}
+
+
+.type-detail {
+
+  display:
+    block;
+
+  margin-top:
+    5px;
+
+  color:
+    var(--gris-500);
+
+  font-size:
+    11px;
+
+}
+
+
+/* COLORES ESPECIALES DE ESTADÍSTICAS */
+
+.stat-encuentristas {
+
+  border-top-color:
+    #3979B9;
+
+}
+
+
+.stat-area {
+
+  border-top-color:
+    var(--verde-esperanza);
+
+}
+
+
+.stat-servidores {
+
+  border-top-color:
+    var(--naranja-fuego);
+
+}
+
+
+.stat-confirmados {
+
+  border-top-color:
+    var(--verde-esperanza);
+
+}
+
+
+.stat-cancelados {
+
+  border-top-color:
+    var(--rojo-corazon);
+
+}
