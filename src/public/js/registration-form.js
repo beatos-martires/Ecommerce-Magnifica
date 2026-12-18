@@ -217,6 +217,10 @@ document.addEventListener(
       document.querySelector(
         ".guardian-section"
       );
+      const minorAuthorizationNotice =
+  document.getElementById(
+    "minor-authorization-notice"
+  );
 
 
     const calculateAge =
@@ -305,6 +309,12 @@ document.addEventListener(
               "hidden"
             );
 
+            minorAuthorizationNotice
+            ?.classList.remove(
+            "hidden"
+            );
+
+
         } else {
 
           guardianSection
@@ -312,6 +322,29 @@ document.addEventListener(
               "hidden"
             );
 
+           minorAuthorizationNotice
+            ?.classList.add(
+            "hidden"
+            );
+
+            if (
+  !birthDateInput.value
+) {
+
+  guardianSection
+    .classList.add(
+      "hidden"
+    );
+
+
+  minorAuthorizationNotice
+    ?.classList.add(
+      "hidden"
+    );
+
+  return;
+
+}
         }
 
       };
@@ -464,39 +497,140 @@ document.addEventListener(
            11. DATOS DE SALUD
            ================================================= */
 
-        const health = {
+           const health = {
 
-          conditions:
-            getValue(
-              "healthConditions"
-            ),
+  conditions:
+    getValue(
+      "healthConditions"
+    ),
 
-          allergies:
-            getValue(
-              "allergies"
-            ),
+  allergies:
+    getValue(
+      "allergies"
+    ),
 
-          accessibilityNeeds:
-            getValue(
-              "accessibilityNeeds"
-            ),
+  accessibilityNeeds:
+    getValue(
+      "accessibilityNeeds"
+    ),
 
-          specialDiet:
-            getValue(
-              "specialDiet"
-            ),
 
-          medication:
-            getValue(
-              "medication"
-            ),
+  hasSpecialDiet:
+    hasSpecialDiet
+      ?.value === "si",
 
-          observations:
-            getValue(
-              "observations"
-            ),
 
-        };
+  specialDiet:
+    hasSpecialDiet
+      ?.value === "si"
+
+      ? getValue(
+          "specialDiet"
+        )
+
+      : "",
+
+
+  medication:
+    getValue(
+      "medication"
+    ),
+
+  observations:
+    getValue(
+      "observations"
+    ),
+
+};
+
+         /* =================================================   
+            DIETA ESPECIAL                              
+            ================================================= */
+
+          const hasSpecialDiet =
+  document.getElementById(
+    "hasSpecialDiet"
+  );
+
+
+const specialDiet =
+  document.getElementById(
+    "specialDiet"
+  );
+
+
+const specialDietDetailField =
+  document.getElementById(
+    "specialDietDetailField"
+  );
+
+  const updateSpecialDiet =
+  () => {
+
+    if (
+      !hasSpecialDiet ||
+      !specialDietDetailField
+    ) {
+      return;
+    }
+
+
+    if (
+      hasSpecialDiet.value ===
+      "si"
+    ) {
+
+      specialDietDetailField
+        .classList.remove(
+          "hidden"
+        );
+
+
+      if (specialDiet) {
+
+        specialDiet.required =
+          true;
+
+      }
+
+    } else {
+
+      specialDietDetailField
+        .classList.add(
+          "hidden"
+        );
+
+
+      if (specialDiet) {
+
+        specialDiet.required =
+          false;
+
+
+        if (
+          hasSpecialDiet.value ===
+          "no"
+        ) {
+
+          specialDiet.value =
+            "";
+
+        }
+
+      }
+
+    }
+
+  };
+
+  hasSpecialDiet
+  ?.addEventListener(
+    "change",
+    updateSpecialDiet
+  );
+
+
+updateSpecialDiet();
 
 
         /* =================================================
@@ -815,6 +949,39 @@ document.addEventListener(
               : "Registrando...";
 
         }
+
+        if (
+  !hasSpecialDiet?.value
+) {
+
+  showMessage(
+    "Debe indicar si requiere dieta especial."
+  );
+
+  hasSpecialDiet
+    ?.focus();
+
+  return;
+
+}
+
+
+if (
+  hasSpecialDiet.value ===
+    "si" &&
+  !specialDiet?.value.trim()
+) {
+
+  showMessage(
+    "Debe especificar la dieta especial."
+  );
+
+  specialDiet
+    ?.focus();
+
+  return;
+
+}
 
 
         /* =================================================

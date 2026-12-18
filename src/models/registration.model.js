@@ -170,6 +170,11 @@ const registrationSchema = new mongoose.Schema(
         trim: true,
       },
 
+      hasSpecialDiet: {
+  type: Boolean,
+  default: false,
+},
+
       specialDiet: {
         type: String,
         default: "",

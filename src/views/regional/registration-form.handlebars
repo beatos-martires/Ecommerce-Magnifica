@@ -247,7 +247,27 @@
 
     </section>
 
-    
+    <div
+  id="minor-authorization-notice"
+  class="minor-authorization-notice hidden"
+>
+
+  <strong>
+    Importante: participante menor de edad
+  </strong>
+
+  <p>
+    Para completar su participación en el Encuentro Regional,
+    deberá presentar la autorización de sus padres o tutores,
+    avalada por la diócesis correspondiente.
+  </p>
+
+  <p>
+    La autorización deberá adjuntarse según el procedimiento
+    establecido por la organización.
+  </p>
+
+</div>
 
     <!-- ADULTO RESPONSABLE -->
 
@@ -660,21 +680,55 @@
 
         </div>
 
-
         <div class="form-field">
 
-          <label for="specialDiet">
-            Dieta especial
-          </label>
+  <label for="hasSpecialDiet">
+    ¿Requiere dieta especial?
+    <span class="required">*</span>
+  </label>
 
-          <input
-            id="specialDiet"
-            type="text"
-            placeholder="Ej.: celíaco, vegetariano"
-            value="{{registration.health.specialDiet}}"
-          >
+  <select
+    id="hasSpecialDiet"
+    required
+  >
 
-        </div>
+    <option value="">
+      Seleccionar
+    </option>
+
+    <option value="no">
+      No
+    </option>
+
+    <option value="si">
+      Sí
+    </option>
+
+  </select>
+
+</div>
+
+
+<div
+  id="specialDietDetailField"
+  class="form-field hidden"
+>
+
+  <label for="specialDiet">
+    Especifique la dieta
+    <span class="required">*</span>
+  </label>
+
+  <textarea
+    id="specialDiet"
+    placeholder="Ej.: celíaca, vegetariana, sin lactosa..."
+  ></textarea>
+
+  <small>
+    Indique con claridad la necesidad alimentaria.
+  </small>
+
+</div>
 
 
         <div class="form-field">
