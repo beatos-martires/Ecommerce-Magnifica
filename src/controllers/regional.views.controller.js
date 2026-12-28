@@ -320,6 +320,26 @@ if (
                 ._id
                 .toString(),
 
+            registrationType:
+  registration.registrationType ||
+  "encuentrista",
+
+isTypeEncuentrista:
+  !registration.registrationType ||
+  registration.registrationType === "encuentrista",
+
+isTypeArea:
+  registration.registrationType === "area",
+
+isTypeServidor:
+  registration.registrationType === "servidor",
+
+areaLabel:
+  areaLabels[registration.areaData?.area] || "",
+
+serverTaskLabel:
+  serverTaskLabels[registration.serverData?.task] || "",
+
             fullName:
               registration
                 .personal
@@ -628,48 +648,6 @@ if (
           isParticipationConsagrado:
             participationType ===
             "consagrado",
-
-          registrationType:
-  registration
-    .registrationType ||
-  "encuentrista",
-
-
-isTypeEncuentrista:
-  !registration
-    .registrationType ||
-  registration
-    .registrationType ===
-    "encuentrista",
-
-
-isTypeArea:
-  registration
-    .registrationType ===
-    "area",
-
-
-isTypeServidor:
-  registration
-    .registrationType ===
-    "servidor",
-
-
-areaLabel:
-  areaLabels[
-    registration
-      .areaData
-      ?.area
-  ] || "",
-
-
-serverTaskLabel:
-  serverTaskLabels[
-    registration
-      .serverData
-      ?.task
-  ] || "",
-
 
 
           isAdmin:
